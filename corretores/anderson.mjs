@@ -3,8 +3,12 @@ export default {
   id: 'anderson',
   urlPadrao: 'https://imobiliarias-omega.vercel.app',
   nome: 'Anderson Zanelatto',
+  monograma: 'AZ',
+  slogan: 'Realizando sonhos, construindo histórias',
+  // Petróleo e prata, como a marca que ele já usa
+  cores: { serra: '#0d3b40', 'serra-escura': '#082a2e', cobre: '#b9c5c8', 'cobre-claro': '#dfe6e8', 'cobre-texto': '#2f6168', areia: '#f3f1ec', 'areia-2': '#e7e4dc', papel: '#fbfaf7', linha: '#d7d3c9', suave: '#4f5f61' },
   primeiroNome: 'Anderson',
-  creci: 'CRECI 38199-F',
+  creci: 'CRECI 38199',
   whatsapp: '5548991731156',
   whatsappExibicao: '(48) 99173-1156',
   instagram: '', // ex.: 'https://www.instagram.com/usuario/'
@@ -32,8 +36,8 @@ export default {
     heroAlt: 'Casa com piscina e vista para o céu do fim de tarde',
   },
   sobre: {
-    foto: 'anderson.jpg',
-    alt: 'Anderson Zanelatto sentado em uma poltrona',
+    foto: 'anderson-perfil.jpg',
+    alt: 'Anderson Zanelatto no escritório',
     titulo: 'Prazer, eu sou o Anderson',
     paragrafos: [
       'Trabalho em Palhoça e região, e é aqui que eu conheço cada detalhe: qual prédio do Pagani tem a melhor planta, qual lado da Pedra Branca pega o sol da manhã, quanto tempo leva de Santo Amaro até a BR-101 no horário de pico.',

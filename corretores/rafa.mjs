@@ -1,9 +1,13 @@
 // Site do Rafa. Dados provisórios até o material chegar (marcados com TODO).
 export default {
   id: 'rafa',
-  urlPadrao: 'https://rafa-corretor.vercel.app', // TODO: domínio final
-  nome: 'Rafa', // TODO: nome completo
-  primeiroNome: 'Rafa',
+  urlPadrao: 'https://rafael-sa-corretor.vercel.app', // TODO: domínio final
+  nome: 'Rafael Barros de Sá',
+  primeiroNome: 'Rafael',
+  monograma: 'RS',
+  slogan: '',
+  // Grafite e bronze, para não confundir com o Anderson
+  cores: { serra: '#1d1b18', 'serra-escura': '#121110', cobre: '#c89b5a', 'cobre-claro': '#e2bf86', 'cobre-texto': '#7a5a2e', areia: '#f5f1ea', 'areia-2': '#ebe4d8', papel: '#fcfaf6', linha: '#ddd3c2', suave: '#5c554b' },
   creci: 'CRECI 00000-F', // TODO
   whatsapp: '5548991684544', // TODO: WhatsApp do Rafa (provisório: SistemFlow)
   whatsappExibicao: '(48) 99168-4544',
@@ -20,17 +24,17 @@ export default {
   avaliacoes: 0,
   depoimentos: [],
   home: {
-    titulo: 'Rafa, corretor de imóveis em Palhoça',
+    titulo: 'Rafael Barros de Sá, corretor de imóveis em Palhoça',
     descricao: 'Imóveis à venda em Palhoça e região. Fale direto com o corretor no WhatsApp.',
     h1: 'Imóveis em Palhoça, com atendimento de perto.',
-    intro: 'Sou o Rafa, corretor em Palhoça. Me conte o que você procura e eu te mostro as melhores opções da região.',
+    intro: 'Sou o Rafael, corretor em Palhoça. Me conte o que você procura e eu te mostro as melhores opções da região.',
     heroFoto: 'apto-living-vista.jpg',
     heroAlt: 'Sala de apartamento com vista',
   },
   sobre: {
     foto: '',
-    alt: 'Rafa, corretor de imóveis',
-    titulo: 'Prazer, eu sou o Rafa',
+    alt: 'Rafael Barros de Sá, corretor de imóveis',
+    titulo: 'Prazer, eu sou o Rafael',
     paragrafos: ['Texto de apresentação em breve.'],
   },
   cidadeFoco: {

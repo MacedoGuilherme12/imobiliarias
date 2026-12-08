@@ -26,6 +26,15 @@ const regioesComImoveis = (CORRETOR.regioes || []).map((r) => ({ ...r, imoveis: 
 function noLocal(i, r) { return (!r.tipo || i.tipo === r.tipo) && (r.tipo ? true : i.bairro === r.nome); }
 const urlRegiao = (r) => `/imoveis/${r.slug}/`;
 const urlCidade = () => `/${CORRETOR.cidadeFoco.slug}/`;
+const LAYOUT = ['1', '2', '3'].includes(process.env.LAYOUT) ? process.env.LAYOUT : '1';
+const LAYOUTS = { 1: 'Elegante', 2: 'Claro', 3: 'Noturno' };
+// Monograma da marca (mesmo desenho das opções de logo), em currentColor.
+const MONOGRAMAS = {
+  AZ: '<path d="M14 96 L56 8 L98 96"/><path d="M56 8 L132 8 L62 96 L138 96" stroke-width="3.3"/>',
+  RS: '<path d="M18 96 L18 8 L62 8 Q86 8 86 30 Q86 52 62 52 L18 52 M50 52 L92 96"/><path d="M138 16 Q130 8 112 8 Q92 8 92 28 Q92 46 114 50 Q138 54 138 74 Q138 96 112 96 Q94 96 86 86" stroke-width="3.3"/>',
+};
+const simbolo = () => (MONOGRAMAS[CORRETOR.monograma] ? `<svg class="marca__simbolo" viewBox="0 0 152 104" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square">${MONOGRAMAS[CORRETOR.monograma]}</g></svg>` : '');
+const coresCss = Object.entries(CORRETOR.cores || {}).map(([k, v]) => `--${k}:${v}`).join(';');
 const naCidade = imoveis.filter((i) => i.cidade === CORRETOR.cidadeFoco.nome);
 
 // ---------- utilidades ----------
@@ -121,9 +130,10 @@ const selo = () => `<a class="selo-nota" href="/#sobre" aria-label="Nota ${CORRE
 
 function head({ titulo, descricao, caminho, ogImagem, ogAlt, css, jsonld = null }) {
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-layout="${LAYOUT}">
 <head>
 <meta charset="utf-8">
+${INDEXAR ? '' : `<script>try{var l=new URLSearchParams(location.search).get('layout')||localStorage.getItem('layout');if(/^[123]$/.test(l)){document.documentElement.dataset.layout=l;localStorage.setItem('layout',l)}}catch(e){}</script>`}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(descricao)}">
@@ -140,21 +150,22 @@ ${INDEXAR ? '' : '<meta name="robots" content="noindex">\n'}<link rel="canonical
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(ogAlt)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1F3B34">
+<meta name="theme-color" content="${CORRETOR.cores?.serra || '#1F3B34'}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..640&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300..600&display=swap">
 <link rel="stylesheet" href="${css}">
+${coresCss ? `<style>:root{${coresCss}}</style>` : ''}
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>\n` : ''}</head>`;
 }
 
-const faixa = () => (INDEXAR ? '' : `<p class="faixa">Rascunho de apresentação, imóveis e valores ilustrativos</p>`);
+const faixa = () => (INDEXAR ? '' : `<div class="faixa"><span>Rascunho: imóveis e valores ilustrativos.</span> <span class="faixa__layouts">Ver layout: ${Object.entries(LAYOUTS).map(([n, nome]) => `<a href="?layout=${n}" data-layout-link="${n}">${n}. ${nome}</a>`).join(' ')}</span></div>`);
 
 function topo({ prefixo = '' } = {}) {
   return `<header class="topo">
   <div class="wrap topo__inner">
-    <a class="marca" href="/"><span class="marca__nome">${esc(NOME)}</span><span class="marca__creci">Corretor de imóveis, ${CORRETOR.creci}</span></a>
+    <a class="marca" href="/">${simbolo()}<span class="marca__textos"><span class="marca__nome">${esc(NOME)}</span><span class="marca__creci"><span class="so-largo">Corretor de imóveis, </span>${CORRETOR.creci}</span></span></a>
     <nav class="topo__nav" aria-label="Principal">
       <a class="topo__link" href="${prefixo}#imoveis">Imóveis</a><a class="topo__link" href="${prefixo}#simular">Simular</a><a class="topo__link" href="${prefixo}#sobre">Sobre</a>
       <a class="topo__link topo__link--destaque" href="${prefixo}#contato">Fale comigo</a>
