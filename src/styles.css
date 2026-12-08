@@ -779,3 +779,18 @@ a.regiao { text-decoration: none; color: inherit; }
 [data-layout='3'] .galeria__btn, [data-layout='3'] .galeria__contador { border-radius: 0; background: rgba(0, 0, 0, 0.7); }
 
 @media (max-width: 420px) { .marca__nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .marca__simbolo { width: 38px; } }
+
+/* logo em imagem (quando o corretor tem logo própria) */
+.marca__logo { height: 44px; width: auto; flex: none; }
+.rodape__logo-img { width: min(300px, 80%); height: auto; }
+.marca__logo--escura, .rodape__logo-img--escura { display: none; }
+[data-layout='2'] .marca__logo--clara, [data-layout='2'] .rodape__logo-img--clara { display: none; }
+[data-layout='2'] .marca__logo--escura, [data-layout='2'] .rodape__logo-img--escura { display: block; }
+[data-layout='2'] .marca__logo { height: 38px; }
+@media (max-width: 420px) { .marca__logo { height: 36px; } }
+@media (max-width: 420px) {
+  .marca:has(.marca__logo) { gap: 8px; }
+  .marca:has(.marca__logo) .marca__nome { font-size: 15.5px; }
+  .marca__logo { height: 32px; }
+}
+@media (max-width: 420px) { [data-layout='3'] .marca__nome { font-size: 13px; letter-spacing: 0.02em; } [data-layout='3'] .topo__link--destaque { padding: 0 14px; letter-spacing: 0.06em; } }

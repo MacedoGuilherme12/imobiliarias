@@ -46,7 +46,9 @@ const MONOGRAMAS = {
   AZ: '<path d="M14 96 L56 8 L98 96"/><path d="M56 8 L132 8 L62 96 L138 96" stroke-width="3.3"/>',
   RS: '<path d="M18 96 L18 8 L62 8 Q86 8 86 30 Q86 52 62 52 L18 52 M50 52 L92 96"/><path d="M138 16 Q130 8 112 8 Q92 8 92 28 Q92 46 114 50 Q138 54 138 74 Q138 96 112 96 Q94 96 86 86" stroke-width="3.3"/>',
 };
-const simbolo = () => (MONOGRAMAS[CORRETOR.monograma] ? `<svg class="marca__simbolo" viewBox="0 0 152 104" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square">${MONOGRAMAS[CORRETOR.monograma]}</g></svg>` : '');
+const LOGO = CORRETOR.logo;
+const logoImg = (tipo, cls, alt = '') => ['clara', 'escura'].map((v) => `<img class="${cls} ${cls}--${v}" src="/marca/${LOGO[tipo]}-${v}.png" alt="${v === 'clara' ? esc(alt) : ''}"${v === 'clara' ? '' : ' aria-hidden="true"'} decoding="async">`).join('');
+const simbolo = () => LOGO ? logoImg('marca', 'marca__logo') : (MONOGRAMAS[CORRETOR.monograma] ? `<svg class="marca__simbolo" viewBox="0 0 152 104" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square">${MONOGRAMAS[CORRETOR.monograma]}</g></svg>` : '');
 const coresCss = Object.entries(CORRETOR.cores || {}).map(([k, v]) => `--${k}:${v}`).join(';');
 const naCidade = imoveis.filter((i) => i.cidade === CORRETOR.cidadeFoco.nome);
 
@@ -192,7 +194,7 @@ function rodape() {
   ${v(3, `<div class="wrap"><p class="rodape__gigante" aria-hidden="true">${esc(NOME)}</p></div>`)}
   <div class="wrap rodape__inner">
     <div>
-      <p class="rodape__nome">${esc(NOME)}</p>
+      ${LOGO ? `<p class="rodape__logo">${logoImg('completa', 'rodape__logo-img', `Logo ${NOME}, corretor de imóveis, ${CORRETOR.creci}`)}</p>` : `<p class="rodape__nome">${esc(NOME)}</p>`}
       <p>Corretor de imóveis, ${CORRETOR.creci}</p>
     </div>
     <div>
@@ -741,6 +743,10 @@ for (const f of ['index.html', 'painel.css', 'painel.js']) {
   await writeFile(path.join(DIST, 'painel', f), conteudo);
 }
 await copyFile(path.join(RAIZ, 'src/favicon.svg'), path.join(DIST, 'favicon.svg'));
+if (LOGO) {
+  await mkdir(path.join(DIST, 'marca'), { recursive: true });
+  for (const t of Object.values(LOGO)) for (const v of ['clara', 'escura']) await copyFile(path.join(RAIZ, 'src/marca', `${t}-${v}.png`), path.join(DIST, 'marca', `${t}-${v}.png`));
+}
 await writeFile(path.join(DIST, 'robots.txt'), INDEXAR ? `User-agent: *\nAllow: /\nDisallow: /painel/\nDisallow: /api/\nSitemap: ${abs('/sitemap.xml')}\n` : 'User-agent: *\nDisallow:\n');
 await writeFile(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...paginasLocais, ...imoveis.map(urlImovel)].map((u) => `  <url><loc>${abs(u)}</loc></url>`).join('\n')}\n</urlset>\n`);
 
