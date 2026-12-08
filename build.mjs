@@ -19,6 +19,11 @@ const NOME = CORRETOR.nome;
 const PRIMEIRO = CORRETOR.primeiroNome;
 
 const dados = await lerImoveis(CORRETOR.id);
+// Rascunho sem imóveis cadastrados: mostra os imóveis de exemplo para dar para ver o layout.
+if (!INDEXAR && !dados.imoveis.length && CORRETOR.id !== 'anderson') {
+  dados.imoveis = JSON.parse(await readFile(path.join(path.dirname(new URL(import.meta.url).pathname), 'data', 'anderson.json'), 'utf8'));
+  dados.origem = 'exemplo';
+}
 // Só entram no site os imóveis ativos; os em destaque aparecem primeiro.
 const imoveis = dados.imoveis.filter((i) => (i.status || 'ativo') === 'ativo')
   .sort((a, b) => Number(Boolean(b.destaque)) - Number(Boolean(a.destaque)));
