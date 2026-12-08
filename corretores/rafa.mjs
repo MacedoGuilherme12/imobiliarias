@@ -32,10 +32,14 @@ export default {
     heroAlt: 'Sala de apartamento com vista',
   },
   sobre: {
-    foto: '',
-    alt: 'Rafael Barros de Sá, corretor de imóveis',
+    foto: 'rafael-perfil.jpg',
+    alt: 'Rafael Barros de Sá, corretor de imóveis em Palhoça',
     titulo: 'Prazer, eu sou o Rafael',
-    paragrafos: ['Texto de apresentação em breve.'],
+    // Rascunho: revisar com ele
+    paragrafos: [
+      'Sou corretor em Palhoça e trabalho com imóveis para morar e para investir na cidade e na região. Meu trabalho é entender o que você precisa e mostrar só o que faz sentido para você.',
+      'Cuido de cada etapa com você, da primeira visita à assinatura, com transparência na negociação e atenção à documentação. Você fala direto comigo, sem intermediários.',
+    ],
   },
   cidadeFoco: {
     nome: 'Palhoça',
