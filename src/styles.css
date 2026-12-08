@@ -782,7 +782,7 @@ a.regiao { text-decoration: none; color: inherit; }
 
 /* logo em imagem (quando o corretor tem logo própria) */
 .marca__logo { height: 44px; width: auto; flex: none; }
-.rodape__logo-img { width: min(300px, 80%); height: auto; }
+.rodape__logo-img { width: auto; max-width: min(300px, 80%); max-height: 180px; height: auto; }
 .marca__logo--escura, .rodape__logo-img--escura { display: none; }
 [data-layout='2'] .marca__logo--clara, [data-layout='2'] .rodape__logo-img--clara { display: none; }
 [data-layout='2'] .marca__logo--escura, [data-layout='2'] .rodape__logo-img--escura { display: block; }
