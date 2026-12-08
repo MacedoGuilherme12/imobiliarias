@@ -39,7 +39,7 @@ const v = (ns, html) => { const lista = String(ns).split(''); return lista.some(
 const FONTES = {
   1: 'family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300..600',
   2: 'family=Plus+Jakarta+Sans:wght@400..800',
-  3: 'family=Syne:wght@500..800&family=Manrope:wght@300..700',
+  3: 'family=Archivo:wdth,wght@100..125,500..800&family=Manrope:wght@300..700',
 };
 // Monograma da marca (mesmo desenho das opções de logo), em currentColor.
 const MONOGRAMAS = {
@@ -366,7 +366,7 @@ function heroModerno() {
       <div class="hero2__visual">
         ${img(HERO, { alt: CORRETOR.home.heroAlt, eager: true, cls: 'hero2__foto', sizes: '(min-width: 900px) 560px, 100vw' })}
         <div class="hero2__corretor">
-          ${img(FOTO_SOBRE, { alt: '', cls: 'hero2__avatar', sizes: '64px' })}
+          ${metaFotos[FOTO_SOBRE] ? img(FOTO_SOBRE, { alt: '', cls: 'hero2__avatar', sizes: '64px' }) : `<span class="hero2__inicial" aria-hidden="true">${esc(CORRETOR.monograma || PRIMEIRO[0])}</span>`}
           <div><strong>${esc(NOME)}</strong><span>${CORRETOR.creci}</span></div>
         </div>
         ${destaque ? `<a class="hero2__destaque" href="${urlImovel(destaque)}"><span>Destaque em ${esc(destaque.bairro)}</span><strong>${brl(destaque.valor)}</strong></a>` : ''}
