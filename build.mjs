@@ -29,6 +29,7 @@ const imoveis = dados.imoveis.filter((i) => (i.status || 'ativo') === 'ativo')
   .sort((a, b) => Number(Boolean(b.destaque)) - Number(Boolean(a.destaque)));
 const regioesComImoveis = (CORRETOR.regioes || []).map((r) => ({ ...r, imoveis: imoveis.filter((i) => noLocal(i, r)) })).filter((r) => r.imoveis.length);
 function noLocal(i, r) { return (!r.tipo || i.tipo === r.tipo) && (r.tipo ? true : i.bairro === r.nome); }
+const ENDERECO = [CORRETOR.endereco, CORRETOR.bairroCidade].filter((x, i, a) => x && a.indexOf(x) === i).join(', ');
 const urlRegiao = (r) => `/imoveis/${r.slug}/`;
 const urlCidade = () => `/${CORRETOR.cidadeFoco.slug}/`;
 const LAYOUT = ['1', '2', '3'].includes(process.env.LAYOUT) ? process.env.LAYOUT : '1';
@@ -191,22 +192,35 @@ function topo({ prefixo = '' } = {}) {
 }
 
 function rodape() {
+  const prefixo = '/';
+  const locais = regioesComImoveis.slice(0, 6);
   return `<footer class="rodape">
   ${v(3, `<div class="wrap"><p class="rodape__gigante" aria-hidden="true">${esc(NOME)}</p></div>`)}
   <div class="wrap rodape__inner">
-    <div>
+    <div class="rodape__marca">
       ${LOGO ? `<p class="rodape__logo">${logoImg('completa', 'rodape__logo-img', `Logo ${NOME}, corretor de imóveis, ${CORRETOR.creci}`)}</p>` : `<p class="rodape__nome">${esc(NOME)}</p>`}
-      <p>Corretor de imóveis, ${CORRETOR.creci}</p>
+      <p>Corretor de imóveis em ${esc(CORRETOR.cidadeFoco.nome)}. Atendimento direto comigo, da primeira visita à assinatura.</p>
     </div>
-    <div>
-      <p>${CORRETOR.endereco}</p>
-      <p>${CORRETOR.bairroCidade}</p>
+    <nav class="rodape__col" aria-label="Rodapé">
+      <h2 class="rodape__titulo">Site</h2>
+      <ul><li><a href="${prefixo}#imoveis">Imóveis à venda</a></li><li><a href="${prefixo}#simular">Simular parcela</a></li><li><a href="${prefixo}#sobre">Sobre mim</a></li><li><a href="${prefixo}#contato">Contato</a></li></ul>
+    </nav>
+    <div class="rodape__col">
+      <h2 class="rodape__titulo">Onde atendo</h2>
+      <ul><li><a href="${urlCidade()}">Imóveis em ${esc(CORRETOR.cidadeFoco.nome)}</a></li>${locais.map((r) => `<li><a href="${urlRegiao(r)}">${esc(r.nome)}</a></li>`).join('')}</ul>
     </div>
-    <div>
-      <p><a href="${wa(`Olá, ${PRIMEIRO}! Vim pelo seu site.`)}" target="_blank" rel="noopener">${CORRETOR.whatsappExibicao}</a></p>
-      ${CORRETOR.instagram ? `<p><a href="${esc(CORRETOR.instagram)}" target="_blank" rel="noopener">Instagram</a></p>` : ''}
-      ${INDEXAR ? '' : '<p class="rodape__aviso">Site em rascunho. Imóveis e valores ilustrativos.</p>'}
+    <div class="rodape__col">
+      <h2 class="rodape__titulo">Contato</h2>
+      <ul>
+        <li><a href="${wa(`Olá, ${PRIMEIRO}! Vim pelo seu site.`)}" target="_blank" rel="noopener">WhatsApp ${CORRETOR.whatsappExibicao}</a></li>
+        ${CORRETOR.instagram ? `<li><a href="${esc(CORRETOR.instagram)}" target="_blank" rel="noopener">Instagram</a></li>` : ''}
+        <li><span>${ENDERECO}</span></li>
+      </ul>
     </div>
+  </div>
+  <div class="wrap rodape__base">
+    <p>© ${new Date().getFullYear()} ${esc(NOME)}. ${CORRETOR.creci}.</p>
+    ${INDEXAR ? '' : '<p class="rodape__aviso">Site em rascunho. Imóveis e valores ilustrativos.</p>'}
   </div>
 </footer>`;
 }
@@ -379,7 +393,8 @@ function heroModerno() {
 }
 
 function heroEditorial() {
-  const nomes = [CORRETOR.cidadeFoco.nome, ...(CORRETOR.regioes || []).map((r) => r.nome)];
+  const regs = (CORRETOR.regioes || []).map((r) => r.nome);
+  const nomes = [...new Set([CORRETOR.cidadeFoco.nome, ...(regs.length ? regs : imoveis.map((i) => i.bairro))].filter(Boolean))];
   const fita = nomes.map((n) => `<span>${esc(n)}</span>`).join('<i>✦</i>');
   return `<section class="hero3" aria-labelledby="hero3-titulo">
     ${img(HERO, { alt: CORRETOR.home.heroAlt, eager: true, cls: 'hero3__foto' })}
@@ -502,7 +517,7 @@ ${topo()}
         <h2 id="contato-titulo">Vamos conversar</h2>
         <p>Conte o que você procura. A mensagem chega direto no meu WhatsApp e eu respondo no mesmo dia.</p>
         <dl class="contato__dados">
-          <div><dt>Escritório</dt><dd><a href="${CORRETOR.mapa}" target="_blank" rel="noopener">${CORRETOR.endereco}, ${CORRETOR.bairroCidade}</a></dd></div>
+          <div><dt>Escritório</dt><dd><a href="${CORRETOR.mapa}" target="_blank" rel="noopener">${ENDERECO}</a></dd></div>
           <div><dt>WhatsApp</dt><dd><a href="${wa(`Olá, ${PRIMEIRO}! Vim pelo seu site.`)}" target="_blank" rel="noopener">${CORRETOR.whatsappExibicao}</a></dd></div>
           ${CORRETOR.instagram ? `<div><dt>Instagram</dt><dd><a href="${esc(CORRETOR.instagram)}" target="_blank" rel="noopener">${esc(CORRETOR.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//, '@').replace(/\/$/, ''))}</a></dd></div>` : ''}
           <div><dt>Registro</dt><dd>${CORRETOR.creci}</dd></div>

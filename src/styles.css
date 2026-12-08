@@ -794,3 +794,62 @@ a.regiao { text-decoration: none; color: inherit; }
   .marca__logo { height: 32px; }
 }
 @media (max-width: 420px) { [data-layout='3'] .marca__nome { font-size: 13px; letter-spacing: 0.02em; white-space: normal; line-height: 1.1; } [data-layout='3'] .topo__link--destaque { padding: 0 14px; letter-spacing: 0.06em; } }
+
+/* =====================================================================
+   Acabamento (padrão SistemFlow): escala maior, respiro, rodapé completo
+   ===================================================================== */
+.wrap { max-width: 1240px; }
+[data-layout='2'] .topo__inner { max-width: 1240px; }
+@media (min-width: 900px) {
+  :root { --gutter: 40px; }
+  .imoveis, .sim, .sobre, .contato { padding-block: 112px; }
+  .regioes { padding-block: 88px 24px; }
+  .imoveis__cabeca { margin-bottom: 40px; }
+  .sim__cabeca p, .contato__info > p { font-size: 18.5px; }
+}
+
+/* títulos: mais presença */
+[data-layout='1'] h2 { font-size: clamp(2.1rem, 1.2rem + 3vw, 3.6rem); font-weight: 500; letter-spacing: -0.01em; line-height: 1.04; }
+[data-layout='1'] .abertura h1 { font-size: clamp(2.6rem, 1.2rem + 6vw, 5.6rem); line-height: 0.98; letter-spacing: -0.02em; }
+[data-layout='2'] h2 { font-size: clamp(2rem, 1.2rem + 3vw, 3.5rem); letter-spacing: -0.04em; line-height: 1.02; }
+[data-layout='2'] .hero2 h1 { font-size: clamp(2.5rem, 1.2rem + 5.2vw, 5rem); letter-spacing: -0.045em; line-height: 0.98; word-spacing: 0; }
+[data-layout='2'] .sim > .wrap, [data-layout='2'] .contato__grid { max-width: 1240px; }
+
+/* rodapé completo */
+.rodape { padding: 72px 0 40px; }
+.rodape__inner { gap: 36px; }
+@media (min-width: 760px) { .rodape__inner { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 40px; } }
+.rodape__marca { display: grid; gap: 14px; align-content: start; }
+.rodape__marca > p:last-child { max-width: 34ch; line-height: 1.5; }
+[data-layout] .rodape .rodape__titulo { font-stretch: 100%; line-height: 1.3; font-family: var(--sans); font-size: 14px; font-weight: 600; letter-spacing: 0; margin-bottom: 10px; opacity: 0.6; }
+.rodape__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rodape__col a { padding-block: 6px; text-decoration: none; }
+.rodape__col a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.rodape__col span { display: inline-block; padding-block: 6px; }
+.rodape__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 56px; padding-top: 24px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); font-size: 14px; opacity: 0.8; }
+.rodape__logo-img { max-height: 150px; }
+@media (max-width: 899px) { .rodape { padding-bottom: 112px; } }
+
+/* Editorial: sem rótulos em caixa alta nem numeração decorativa */
+[data-layout='3'] main h2:not(.busca__titulo):not(.reputacao__titulo)::before { content: none; }
+[data-layout='3'] .card__link::before { content: none !important; }
+@media (min-width: 760px) { [data-layout='3'] .card__link { grid-template-columns: 300px minmax(0, 1fr); } }
+[data-layout='3'] .topo__link, [data-layout='3'] .btn, [data-layout='3'] .hero3__rotulo, [data-layout='3'] .hero3__seta,
+[data-layout='3'] .busca__titulo, [data-layout='3'] .campo label, [data-layout='3'] .imoveis__conta, [data-layout='3'] .card .card__local,
+[data-layout='3'] .regiao__conta, [data-layout='3'] .reputacao__titulo, [data-layout='3'] .contato__dados dt, [data-layout='3'] .marca__nome {
+  text-transform: none; letter-spacing: 0;
+}
+[data-layout='3'] .topo__link { font-size: 15px; font-weight: 500; }
+[data-layout='3'] .btn { font-size: 16px; font-weight: 700; }
+[data-layout='3'] .hero3__rotulo { font-size: 15px; font-weight: 500; }
+[data-layout='3'] .hero3__seta { font-size: 16px; }
+[data-layout='3'] .busca__titulo { font-family: var(--serif); font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); font-weight: 700; letter-spacing: -0.03em; color: var(--texto); }
+[data-layout='3'] .campo label { font-size: 14px; font-weight: 500; }
+[data-layout='3'] .imoveis__conta, [data-layout='3'] .regiao__conta { font-size: 15px; }
+[data-layout='3'] .card .card__local { font-size: 14px; }
+[data-layout='3'] .marca__nome { font-size: 18px; letter-spacing: -0.01em; }
+[data-layout='3'] .hero3__titulo { font-size: clamp(2.6rem, 1rem + 7vw, 7.4rem); }
+[data-layout='3'] .rodape__col a { color: var(--texto); }
+[data-layout='3'] .rodape .rodape__titulo { color: var(--acento); opacity: 1; }
+[data-layout='2'] .rodape .rodape__titulo { color: var(--texto); }
+[data-layout='2'] .busca__form .campo label { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
