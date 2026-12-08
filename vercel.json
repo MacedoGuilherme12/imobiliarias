@@ -23,6 +23,24 @@
           "value": "public, max-age=604800"
         }
       ]
+    },
+    {
+      "source": "/painel/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
-  ]
+  ],
+  "functions": {
+    "api/*.mjs": {
+      "includeFiles": "{data,lib,corretores}/**"
+    }
+  }
 }

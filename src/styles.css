@@ -1,4 +1,4 @@
-/* Anderson Zanelatto: estilos do site (mobile primeiro) */
+/* Site do corretor: estilos (mobile primeiro) */
 
 :root {
   --serra: #1f3b34;
@@ -404,3 +404,21 @@ p { margin: 0; }
 }
 @keyframes subir { from { opacity: 0; transform: translateY(18px); } }
 @keyframes carimbo { from { opacity: 0; transform: rotate(-20deg) scale(0.7); } }
+
+/* regiões como links e páginas de SEO local */
+a.regiao { text-decoration: none; color: inherit; }
+.regioes__mais { margin: 16px 0 0; font-weight: 600; }
+.regioes__mais a { color: var(--cobre-texto); }
+.local { padding-top: 24px; }
+.migalhas { font-size: 14px; color: var(--suave); margin-bottom: 14px; overflow-wrap: anywhere; }
+.migalhas a { color: var(--cobre-texto); }
+.local__titulo { font-size: clamp(1.8rem, 1.3rem + 2.2vw, 2.8rem); margin: 0 0 14px; overflow-wrap: anywhere; }
+.local__texto { max-width: 68ch; color: var(--suave); margin-bottom: 18px; }
+.local__texto p { margin: 0 0 10px; }
+.local__cta { margin-top: 32px; padding: 20px; border: 1.5px solid var(--linha); border-radius: var(--raio-bloco); display: grid; gap: 14px; justify-items: start; }
+.local__cta p { margin: 0; }
+.local__outras { margin-top: 32px; }
+.local__outras h2 { font-size: 1.3rem; margin: 0 0 10px; }
+.local__outras ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.local__outras a { display: inline-block; padding: 8px 14px; border: 1.5px solid var(--linha); border-radius: 999px; text-decoration: none; color: var(--serra); font-weight: 600; }
+.local__outras a:hover { border-color: var(--serra); }

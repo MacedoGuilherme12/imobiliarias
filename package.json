@@ -1,17 +1,19 @@
 {
-  "name": "anderson-zanelatto-site",
+  "name": "sites-corretores",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "serve": "node scripts/serve.mjs",
     "check:mobile": "node scripts/check-mobile.mjs",
-    "demo": "node scripts/record-demo.mjs"
+    "demo": "node scripts/record-demo.mjs",
+    "painel": "node scripts/painel-local.mjs"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "sharp": "^0.34.5"
   },
   "devDependencies": {

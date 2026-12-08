@@ -5,16 +5,28 @@ import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import sharp from 'sharp';
-import { BASE_URL, INDEXAR, CORRETOR, DEPOIMENTOS } from './site.config.mjs';
+import { BASE_URL, INDEXAR, CORRETOR } from './site.config.mjs';
+import { lerImoveis } from './lib/dados.mjs';
 
 const RAIZ = path.dirname(new URL(import.meta.url).pathname);
 const DIST = path.join(RAIZ, 'dist');
 const FOTOS = path.join(RAIZ, 'fotos');
 const LARGURAS = [480, 960, 1600];
-const HERO = 'casa-piscina.jpg';
-const FOTO_SOBRE = 'anderson.jpg';
+const HERO = CORRETOR.home.heroFoto;
+const FOTO_SOBRE = CORRETOR.sobre.foto;
+const DEPOIMENTOS = CORRETOR.depoimentos || [];
+const NOME = CORRETOR.nome;
+const PRIMEIRO = CORRETOR.primeiroNome;
 
-const imoveis = JSON.parse(await readFile(path.join(RAIZ, 'data/imoveis.json'), 'utf8'));
+const dados = await lerImoveis(CORRETOR.id);
+// Só entram no site os imóveis ativos; os em destaque aparecem primeiro.
+const imoveis = dados.imoveis.filter((i) => (i.status || 'ativo') === 'ativo')
+  .sort((a, b) => Number(Boolean(b.destaque)) - Number(Boolean(a.destaque)));
+const regioesComImoveis = (CORRETOR.regioes || []).map((r) => ({ ...r, imoveis: imoveis.filter((i) => noLocal(i, r)) })).filter((r) => r.imoveis.length);
+function noLocal(i, r) { return (!r.tipo || i.tipo === r.tipo) && (r.tipo ? true : i.bairro === r.nome); }
+const urlRegiao = (r) => `/imoveis/${r.slug}/`;
+const urlCidade = () => `/${CORRETOR.cidadeFoco.slug}/`;
+const naCidade = imoveis.filter((i) => i.cidade === CORRETOR.cidadeFoco.nome);
 
 // ---------- utilidades ----------
 
@@ -31,16 +43,35 @@ const wa = (msg) => `https://wa.me/${CORRETOR.whatsapp}?text=${encodeURIComponen
 
 const metaFotos = {};
 
+const ehUrl = (f) => /^https:\/\//.test(f);
+const nomeBase = (f) => (ehUrl(f) ? 'f-' + createHash('sha1').update(f).digest('hex').slice(0, 12) : base(f));
+const buffers = {};
+
+async function lerFoto(arquivo) {
+  if (!arquivo) return null;
+  if (arquivo in buffers) return buffers[arquivo];
+  if (ehUrl(arquivo)) {
+    try {
+      const r = await fetch(arquivo);
+      buffers[arquivo] = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
+    } catch { buffers[arquivo] = null; }
+  } else {
+    const origem = path.join(FOTOS, arquivo);
+    buffers[arquivo] = existsSync(origem) ? await readFile(origem) : null;
+  }
+  return buffers[arquivo];
+}
+
 async function processarFoto(arquivo) {
   if (metaFotos[arquivo]) return metaFotos[arquivo];
-  const origem = path.join(FOTOS, arquivo);
-  if (!existsSync(origem)) return (metaFotos[arquivo] = null);
-  const { width: larguraOriginal } = await sharp(origem).metadata();
+  const origem = await lerFoto(arquivo);
+  if (!origem) return (metaFotos[arquivo] = null);
+  const { width: larguraOriginal } = await sharp(origem).rotate().metadata();
   const larguras = LARGURAS.filter((w) => w <= larguraOriginal);
   if (!larguras.length || larguras.at(-1) < Math.min(larguraOriginal, 1600)) larguras.push(Math.min(larguraOriginal, 1600));
   const variantes = [];
   for (const w of larguras) {
-    const nome = `${base(arquivo)}-${w}.webp`;
+    const nome = `${nomeBase(arquivo)}-${w}.webp`;
     const destino = path.join(DIST, 'img', nome);
     const info = await sharp(origem).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 74, effort: 5 }).toFile(destino);
     variantes.push({ w: info.width, h: info.height, src: `/img/${nome}` });
@@ -50,7 +81,7 @@ async function processarFoto(arquivo) {
 
 async function imagemOg(arquivo, nome) {
   const destino = path.join(DIST, 'og', `${nome}.jpg`);
-  await sharp(path.join(FOTOS, arquivo)).rotate().resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: 78, mozjpeg: true }).toFile(destino);
+  await sharp(await lerFoto(arquivo)).rotate().resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: 78, mozjpeg: true }).toFile(destino);
   return `/og/${nome}.jpg`;
 }
 
@@ -88,7 +119,7 @@ const serra = (cls) => `<svg class="serra ${cls}" viewBox="0 0 1440 120" preserv
 const selo = () => `<a class="selo-nota" href="/#sobre" aria-label="Nota ${CORRETOR.nota} no Google, ${CORRETOR.avaliacoes} avaliações. Ver depoimentos">
   <span class="selo-nota__numero">${CORRETOR.nota}</span>${estrelas()}<span class="selo-nota__texto">${CORRETOR.avaliacoes} avaliações no Google</span></a>`;
 
-function head({ titulo, descricao, caminho, ogImagem, ogAlt, css }) {
+function head({ titulo, descricao, caminho, ogImagem, ogAlt, css, jsonld = null }) {
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -99,7 +130,7 @@ function head({ titulo, descricao, caminho, ogImagem, ogAlt, css }) {
 ${INDEXAR ? '' : '<meta name="robots" content="noindex">\n'}<link rel="canonical" href="${abs(caminho)}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="${esc(CORRETOR.nome)}">
+<meta property="og:site_name" content="${esc(NOME)}">
 <meta property="og:title" content="${esc(titulo)}">
 <meta property="og:description" content="${esc(descricao)}">
 <meta property="og:url" content="${abs(caminho)}">
@@ -115,15 +146,15 @@ ${INDEXAR ? '' : '<meta name="robots" content="noindex">\n'}<link rel="canonical
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..640&family=Instrument+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="${css}">
-</head>`;
+${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>\n` : ''}</head>`;
 }
 
-const faixa = () => `<p class="faixa">Rascunho de apresentação, imóveis e valores ilustrativos</p>`;
+const faixa = () => (INDEXAR ? '' : `<p class="faixa">Rascunho de apresentação, imóveis e valores ilustrativos</p>`);
 
 function topo({ prefixo = '' } = {}) {
   return `<header class="topo">
   <div class="wrap topo__inner">
-    <a class="marca" href="/"><span class="marca__nome">Anderson Zanelatto</span><span class="marca__creci">Corretor de imóveis, ${CORRETOR.creci}</span></a>
+    <a class="marca" href="/"><span class="marca__nome">${esc(NOME)}</span><span class="marca__creci">Corretor de imóveis, ${CORRETOR.creci}</span></a>
     <nav class="topo__nav" aria-label="Principal">
       <a class="topo__link" href="${prefixo}#imoveis">Imóveis</a><a class="topo__link" href="${prefixo}#simular">Simular</a><a class="topo__link" href="${prefixo}#sobre">Sobre</a>
       <a class="topo__link topo__link--destaque" href="${prefixo}#contato">Fale comigo</a>
@@ -136,7 +167,7 @@ function rodape() {
   return `<footer class="rodape">
   <div class="wrap rodape__inner">
     <div>
-      <p class="rodape__nome">Anderson Zanelatto</p>
+      <p class="rodape__nome">${esc(NOME)}</p>
       <p>Corretor de imóveis, ${CORRETOR.creci}</p>
     </div>
     <div>
@@ -144,14 +175,15 @@ function rodape() {
       <p>${CORRETOR.bairroCidade}</p>
     </div>
     <div>
-      <p><a href="${wa('Olá, Anderson! Vim pelo seu site.')}" target="_blank" rel="noopener">${CORRETOR.whatsappExibicao}</a></p>
-      <p class="rodape__aviso">Site em rascunho. Imóveis e valores ilustrativos.</p>
+      <p><a href="${wa(`Olá, ${PRIMEIRO}! Vim pelo seu site.`)}" target="_blank" rel="noopener">${CORRETOR.whatsappExibicao}</a></p>
+      ${CORRETOR.instagram ? `<p><a href="${esc(CORRETOR.instagram)}" target="_blank" rel="noopener">Instagram</a></p>` : ''}
+      ${INDEXAR ? '' : '<p class="rodape__aviso">Site em rascunho. Imóveis e valores ilustrativos.</p>'}
     </div>
   </div>
 </footer>`;
 }
 
-const flutuante = (msg) => `<a class="whats-flutuante" href="${wa(msg)}" target="_blank" rel="noopener" aria-label="Conversar com o Anderson no WhatsApp"><svg aria-hidden="true"><use href="#i-whats"/></svg></a>`;
+const flutuante = (msg) => `<a class="whats-flutuante" href="${wa(msg)}" target="_blank" rel="noopener" aria-label="Conversar com ${esc(PRIMEIRO)} no WhatsApp"><svg aria-hidden="true"><use href="#i-whats"/></svg></a>`;
 
 function specs(im, completo = false) {
   const itens = [
@@ -238,40 +270,80 @@ function reputacao({ titulo = 'O que dizem os clientes', id = 'reputacao' } = {}
 
 const scriptTag = (js) => `<script src="${js}" defer></script>`;
 
+const temNota = Boolean(CORRETOR.avaliacoes);
+
+// ---------- dados estruturados (schema.org) ----------
+
+function jsonldCorretor() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateAgent',
+    '@id': abs('/#corretor'),
+    name: NOME,
+    url: abs('/'),
+    telephone: '+' + CORRETOR.whatsapp,
+    image: FOTO_SOBRE && metaFotos[FOTO_SOBRE] ? abs(metaFotos[FOTO_SOBRE].at(-1).src) : undefined,
+    description: CORRETOR.home.descricao,
+    address: { '@type': 'PostalAddress', streetAddress: CORRETOR.rua || undefined, addressLocality: CORRETOR.cidade, addressRegion: CORRETOR.uf, postalCode: CORRETOR.cep || undefined, addressCountry: 'BR' },
+    areaServed: [CORRETOR.cidade, ...new Set((CORRETOR.regioes || []).map((r) => r.cidade).filter(Boolean))].filter((v, i, a) => a.indexOf(v) === i).map((c) => ({ '@type': 'City', name: c })),
+    sameAs: CORRETOR.instagram ? [CORRETOR.instagram] : undefined,
+  };
+}
+
+function jsonldImovel(im, caminho) {
+  return [{
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateListing',
+    name: im.titulo,
+    url: abs(caminho),
+    description: im.descricao,
+    image: im.fotos.filter((f) => metaFotos[f]).slice(0, 6).map((f) => abs(metaFotos[f].at(-1).src)),
+    offers: { '@type': 'Offer', price: im.valor, priceCurrency: 'BRL', availability: 'https://schema.org/InStock', seller: { '@id': abs('/#corretor') } },
+    about: {
+      '@type': im.tipo === 'Apartamento' ? 'Apartment' : 'House',
+      numberOfRooms: im.quartos || undefined,
+      numberOfBathroomsTotal: im.banheiros || undefined,
+      floorSize: im.area ? { '@type': 'QuantitativeValue', value: im.area, unitCode: 'MTK' } : undefined,
+      address: { '@type': 'PostalAddress', addressLocality: im.cidade, addressRegion: CORRETOR.uf, addressCountry: 'BR' },
+    },
+  }, {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Início', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name: im.titulo, item: abs(caminho) },
+    ],
+  }];
+}
+
 // ---------- páginas ----------
 
 function paginaHome({ css, js, og }) {
   const tipos = [...new Set(imoveis.map((i) => i.tipo))];
   const bairros = [...new Set(imoveis.map((i) => i.bairro))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const conta = (f) => imoveis.filter(f).length;
-  const regioes = [
-    { nome: 'Pagani', linha: 'Lançamentos e prontos, perto de tudo', bairro: 'Pagani', tipo: '' },
-    { nome: 'Pedra Branca', linha: 'Bairro planejado, dá para viver a pé', bairro: 'Pedra Branca', tipo: '' },
-    { nome: 'Quinta dos Guimarães', linha: 'Casas em condomínio em Santo Amaro', bairro: 'Quinta dos Guimarães', tipo: '' },
-    { nome: 'Sítios', linha: 'Alto padrão entre a mata e o rio', bairro: '', tipo: 'Sítio' },
-  ];
   return `${head({
-    titulo: 'Anderson Zanelatto, corretor de imóveis em Palhoça',
-    descricao: 'Apartamentos no Pagani e na Pedra Branca, casas em condomínio em Santo Amaro e sítios de alto padrão. Nota 5,0 no Google.',
+    titulo: CORRETOR.home.titulo,
+    descricao: CORRETOR.home.descricao,
     caminho: '/',
     ogImagem: og,
-    ogAlt: 'Casa com piscina, imóvel ilustrativo do site do Anderson Zanelatto',
+    ogAlt: `${NOME}, corretor de imóveis em ${CORRETOR.cidade}`,
+    jsonld: jsonldCorretor(),
     css,
   })}
-<body>
+<body data-whats="${CORRETOR.whatsapp}" data-nome="${esc(PRIMEIRO)}">
 ${ICONES}
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 ${faixa()}
 ${topo()}
 <main id="conteudo">
   <section class="abertura" aria-labelledby="abertura-titulo">
-    ${img(HERO, { alt: 'Casa com piscina e vista para o céu do fim de tarde', eager: true, cls: 'abertura__foto' })}
+    ${img(HERO, { alt: CORRETOR.home.heroAlt, eager: true, cls: 'abertura__foto' })}
     <div class="wrap abertura__texto">
-      <h1 id="abertura-titulo">Seu próximo endereço entre o Pagani e a serra.</h1>
-      <p>Sou o Anderson, corretor em Palhoça. Trabalho com apartamentos na planta e prontos no Pagani e na Pedra Branca, casas em condomínio em Santo Amaro e sítios de alto padrão.</p>
+      <h1 id="abertura-titulo">${esc(CORRETOR.home.h1)}</h1>
+      <p>${esc(CORRETOR.home.intro)}</p>
     </div>
     <div class="abertura__base">${serra('serra--abertura')}</div>
-    <div class="wrap abertura__selo">${selo()}</div>
+    ${temNota ? `<div class="wrap abertura__selo">${selo()}</div>` : ''}
   </section>
 
   <section class="busca" id="buscar" aria-labelledby="busca-titulo">
@@ -301,16 +373,17 @@ ${topo()}
     </div>
   </section>
 
-  <section class="regioes" aria-labelledby="regioes-titulo">
+  ${regioesComImoveis.length ? `<section class="regioes" aria-labelledby="regioes-titulo">
     <div class="wrap">
       <h2 id="regioes-titulo">Onde eu trabalho</h2>
       <ul class="regioes__lista">
-        ${regioes.map((r) => `<li><button type="button" class="regiao" data-regiao-bairro="${esc(r.bairro)}" data-regiao-tipo="${esc(r.tipo)}" aria-pressed="false">
-          <span class="regiao__nome">${r.nome}</span><span class="regiao__linha">${r.linha}</span><span class="regiao__conta">${plural(conta((i) => (!r.bairro || i.bairro === r.bairro) && (!r.tipo || i.tipo === r.tipo)), 'imóvel', 'imóveis')}</span>
-        </button></li>`).join('\n        ')}
+        ${regioesComImoveis.map((r) => `<li><a class="regiao" href="${urlRegiao(r)}">
+          <span class="regiao__nome">${esc(r.nome)}</span><span class="regiao__linha">${esc(r.linha)}</span><span class="regiao__conta">${plural(r.imoveis.length, 'imóvel', 'imóveis')}</span>
+        </a></li>`).join('\n        ')}
       </ul>
+      ${naCidade.length ? `<p class="regioes__mais"><a href="${urlCidade()}">Ver todos os imóveis em ${esc(CORRETOR.cidadeFoco.nome)}</a></p>` : ''}
     </div>
-  </section>
+  </section>` : ''}
 
   <section class="imoveis" id="imoveis" aria-labelledby="imoveis-titulo">
     <div class="wrap">
@@ -329,18 +402,17 @@ ${topo()}
     </div>
   </section>
 
-  ${simulador({ valor: 890000 })}
+  ${simulador({ valor: imoveis[0]?.valor || 500000 })}
 
   <section class="sobre" id="sobre" aria-labelledby="sobre-titulo">
     <div class="wrap sobre__grid">
-      <div class="sobre__foto">${img(FOTO_SOBRE, { alt: 'Anderson Zanelatto sentado em uma poltrona', sizes: '(min-width: 900px) 420px, 100vw' })}</div>
+      <div class="sobre__foto">${img(FOTO_SOBRE, { alt: CORRETOR.sobre.alt, sizes: '(min-width: 900px) 420px, 100vw' })}</div>
       <div class="sobre__texto">
-        <h2 id="sobre-titulo">Prazer, eu sou o Anderson</h2>
-        <p>Trabalho em Palhoça e região, e é aqui que eu conheço cada detalhe: qual prédio do Pagani tem a melhor planta, qual lado da Pedra Branca pega o sol da manhã, quanto tempo leva de Santo Amaro até a BR-101 no horário de pico.</p>
-        <p>Respondo rápido, explico cada etapa da compra e só indico o que eu compraria no seu lugar. Do primeiro contato à entrega das chaves, você fala direto comigo.</p>
+        <h2 id="sobre-titulo">${esc(CORRETOR.sobre.titulo)}</h2>
+        ${CORRETOR.sobre.paragrafos.map((t) => `<p>${esc(t)}</p>`).join('\n        ')}
       </div>
     </div>
-    <div class="wrap">${reputacao({ id: 'reputacao' })}</div>
+    ${temNota ? `<div class="wrap">${reputacao({ id: 'reputacao' })}</div>` : ''}
   </section>
 
   <section class="contato" id="contato" aria-labelledby="contato-titulo">
@@ -350,7 +422,8 @@ ${topo()}
         <p>Conte o que você procura. A mensagem chega direto no meu WhatsApp e eu respondo no mesmo dia.</p>
         <dl class="contato__dados">
           <div><dt>Escritório</dt><dd><a href="${CORRETOR.mapa}" target="_blank" rel="noopener">${CORRETOR.endereco}, ${CORRETOR.bairroCidade}</a></dd></div>
-          <div><dt>WhatsApp</dt><dd><a href="${wa('Olá, Anderson! Vim pelo seu site.')}" target="_blank" rel="noopener">${CORRETOR.whatsappExibicao}</a></dd></div>
+          <div><dt>WhatsApp</dt><dd><a href="${wa(`Olá, ${PRIMEIRO}! Vim pelo seu site.`)}" target="_blank" rel="noopener">${CORRETOR.whatsappExibicao}</a></dd></div>
+          ${CORRETOR.instagram ? `<div><dt>Instagram</dt><dd><a href="${esc(CORRETOR.instagram)}" target="_blank" rel="noopener">${esc(CORRETOR.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//, '@').replace(/\/$/, ''))}</a></dd></div>` : ''}
           <div><dt>Registro</dt><dd>${CORRETOR.creci}</dd></div>
         </dl>
       </div>
@@ -384,7 +457,7 @@ ${topo()}
   </section>
 </main>
 ${rodape()}
-${flutuante('Olá, Anderson! Vim pelo seu site e quero conversar sobre imóveis.')}
+${flutuante(`Olá, ${PRIMEIRO}! Vim pelo seu site e quero conversar sobre imóveis.`)}
 ${scriptTag(js)}
 </body>
 </html>`;
@@ -400,7 +473,7 @@ function paginaImovel(im, { css, js, og }) {
   ];
   const total = slides.length;
   const outros = imoveis.filter((o) => o.slug !== im.slug).sort((a, b) => Math.abs(a.valor - im.valor) - Math.abs(b.valor - im.valor)).slice(0, 2);
-  const msgVisita = `Olá, Anderson! Vi o imóvel "${im.titulo}" (${im.bairro}, ${brl(im.valor)}) no seu site e quero agendar uma visita.\n${abs(caminho)}`;
+  const msgVisita = `Olá, ${PRIMEIRO}! Vi o imóvel "${im.titulo}" (${im.bairro}, ${brl(im.valor)}) no seu site e quero agendar uma visita.\n${abs(caminho)}`;
   const descricao = `${im.tipo} em ${im.bairro}, ${im.cidade}. ${plural(im.quartos, 'quarto', 'quartos')}, ${area(im.area)}, ${brl(im.valor)}.`;
   const ficha = [
     ['i-casa', 'Tipo', im.tipo],
@@ -410,8 +483,8 @@ function paginaImovel(im, { css, js, og }) {
     ['i-carro', 'Vagas', im.vagas],
     ['i-area', 'Área', area(im.area)],
   ];
-  return `${head({ titulo: `${im.titulo} | Anderson Zanelatto`, descricao, caminho, ogImagem: og, ogAlt: im.titulo, css })}
-<body class="pagina-imovel">
+  return `${head({ titulo: `${im.titulo} em ${im.bairro}, ${im.cidade} | ${NOME}`, descricao, caminho, ogImagem: og, ogAlt: im.titulo, css, jsonld: jsonldImovel(im, caminho) })}
+<body class="pagina-imovel" data-whats="${CORRETOR.whatsapp}" data-nome="${esc(PRIMEIRO)}">
 ${ICONES}
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 ${faixa()}
@@ -446,29 +519,81 @@ ${topo({ prefixo: '/' })}
 
   ${simulador({ valor: im.valor, imovel: im.titulo, link: abs(caminho) })}
 
-  <section class="sobre sobre--compacto" aria-label="Avaliações do Anderson">
+  ${temNota ? `<section class="sobre sobre--compacto" aria-label="Avaliações de ${esc(PRIMEIRO)}">
     <div class="wrap">${reputacao({ titulo: 'Quem já comprou comigo', id: 'reputacao' })}</div>
-  </section>
+  </section>` : ''}
 
-  <section class="imoveis imoveis--relacionados" aria-labelledby="outros-titulo">
+  ${outros.length ? `<section class="imoveis imoveis--relacionados" aria-labelledby="outros-titulo">
     <div class="wrap">
       <h2 id="outros-titulo">Veja também</h2>
       <div class="grade-cards grade-cards--dois">
         ${outros.map((o) => card(o)).join('\n')}
       </div>
     </div>
-  </section>
+  </section>` : ''}
 </main>
 ${rodape()}
-${flutuante(`Olá, Anderson! Tenho interesse no imóvel "${im.titulo}".\n${abs(caminho)}`)}
+${flutuante(`Olá, ${PRIMEIRO}! Tenho interesse no imóvel "${im.titulo}".\n${abs(caminho)}`)}
 ${scriptTag(js)}
 </body>
 </html>`;
 }
 
+// Página de SEO local: a cidade foco (Palhoça) ou um bairro/região.
+function paginaLista({ caminho, titulo, h1, paragrafos, lista, nomeLocal, css, js, og }) {
+  const outras = regioesComImoveis.filter((r) => urlRegiao(r) !== caminho);
+  const msg = `Olá, ${PRIMEIRO}! Vi os imóveis ${nomeLocal} no seu site e quero conversar.`;
+  const descricao = `${plural(lista.length, 'imóvel', 'imóveis')} à venda ${nomeLocal}. ${paragrafos[0] || ''}`.slice(0, 160);
+  const jsonld = [{
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Início', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name: h1, item: abs(caminho) },
+    ],
+  }, {
+    '@context': 'https://schema.org', '@type': 'ItemList',
+    itemListElement: lista.map((im, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(urlImovel(im)), name: im.titulo })),
+  }];
+  return `${head({ titulo: `${titulo} | ${NOME}`, descricao, caminho, ogImagem: og, ogAlt: h1, css, jsonld })}
+<body data-whats="${CORRETOR.whatsapp}" data-nome="${esc(PRIMEIRO)}">
+${ICONES}
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+${faixa()}
+${topo({ prefixo: '/' })}
+<main id="conteudo">
+  <section class="imoveis local" aria-labelledby="local-titulo">
+    <div class="wrap">
+      <nav class="migalhas" aria-label="Você está em"><a href="/">Início</a> <span aria-hidden="true">/</span> <span>${esc(h1)}</span></nav>
+      <h1 id="local-titulo" class="local__titulo">${esc(h1)}</h1>
+      <div class="local__texto">${paragrafos.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+      <p class="imoveis__conta">${plural(lista.length, 'imóvel', 'imóveis')}</p>
+      <div class="grade-cards">
+        ${lista.map((im) => card(im)).join('\n')}
+      </div>
+      <div class="local__cta">
+        <p>Não achou o que procura ${nomeLocal}? Me conte o que você precisa que eu busco para você.</p>
+        <a class="btn btn--whats" href="${wa(msg)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-whats"/></svg>Falar no WhatsApp</a>
+      </div>
+      ${outras.length || caminho !== urlCidade() ? `<nav class="local__outras" aria-label="Outras regiões">
+        <h2>Outras regiões</h2>
+        <ul>${caminho !== urlCidade() && naCidade.length ? `<li><a href="${urlCidade()}">Todos em ${esc(CORRETOR.cidadeFoco.nome)}</a></li>` : ''}${outras.map((r) => `<li><a href="${urlRegiao(r)}">${esc(r.nome)}</a></li>`).join('')}</ul>
+      </nav>` : ''}
+    </div>
+  </section>
+</main>
+${rodape()}
+${flutuante(msg)}
+${scriptTag(js)}
+</body>
+</html>`;
+}
+
+const preposicao = (r) => (r.tipo ? '' : /^(Pagani|Centro|Aririú|Rio Grande|Jardim)/.test(r.nome) ? 'no' : 'na');
+const localRegiao = (r) => (r.tipo ? `(${r.nome.toLowerCase()})` : `${preposicao(r)} ${r.nome}${r.cidade ? `, ${r.cidade}` : ''}`);
+
 function pagina404({ css, js, og }) {
-  return `${head({ titulo: 'Página não encontrada | Anderson Zanelatto', descricao: 'Esta página não existe mais.', caminho: '/404', ogImagem: og, ogAlt: 'Anderson Zanelatto', css })}
-<body>
+  return `${head({ titulo: `Página não encontrada | ${NOME}`, descricao: 'Esta página não existe mais.', caminho: '/404', ogImagem: og, ogAlt: NOME, css })}
+<body data-whats="${CORRETOR.whatsapp}" data-nome="${esc(PRIMEIRO)}">
 ${ICONES}
 ${faixa()}
 ${topo({ prefixo: '/' })}
@@ -478,7 +603,7 @@ ${topo({ prefixo: '/' })}
   <a class="btn btn--primario" href="/#imoveis">Ver imóveis disponíveis</a>
 </main>
 ${rodape()}
-${flutuante('Olá, Anderson! Vim pelo seu site.')}
+${flutuante(`Olá, ${PRIMEIRO}! Vim pelo seu site.`)}
 ${scriptTag(js)}
 </body>
 </html>`;
@@ -504,7 +629,7 @@ const inicio = Date.now();
 await rm(DIST, { recursive: true, force: true });
 for (const d of ['img', 'og', 'assets']) await mkdir(path.join(DIST, d), { recursive: true });
 
-const usadas = new Set([HERO, FOTO_SOBRE, ...imoveis.flatMap((i) => i.fotos)]);
+const usadas = new Set([HERO, FOTO_SOBRE, ...imoveis.flatMap((i) => i.fotos)].filter(Boolean));
 await Promise.all([...usadas].map(processarFoto));
 const faltando = [...usadas].filter((f) => !metaFotos[f]);
 if (faltando.length) console.warn('Fotos não encontradas (espaço reservado no lugar):', faltando.join(', '));
@@ -518,9 +643,27 @@ for (const im of imoveis) {
   const og = metaFotos[im.fotos[0]] ? await imagemOg(im.fotos[0], im.slug) : ogHome;
   await gravar(urlImovel(im), paginaImovel(im, { css, js, og }));
 }
+const paginasLocais = [];
+if (naCidade.length) {
+  const c = CORRETOR.cidadeFoco;
+  paginasLocais.push(urlCidade());
+  await gravar(urlCidade(), paginaLista({ caminho: urlCidade(), titulo: c.titulo, h1: c.titulo, paragrafos: c.paragrafos, lista: naCidade, nomeLocal: `em ${c.nome}`, css, js, og: ogHome }));
+}
+for (const r of regioesComImoveis) {
+  const h1 = r.tipo ? `${r.nome} à venda` : `Imóveis à venda ${preposicao(r)} ${r.nome}${r.cidade ? `, ${r.cidade}` : ''}`;
+  const og = metaFotos[r.imoveis[0].fotos[0]] ? `/og/${r.imoveis[0].slug}.jpg` : ogHome;
+  paginasLocais.push(urlRegiao(r));
+  await gravar(urlRegiao(r), paginaLista({ caminho: urlRegiao(r), titulo: h1, h1, paragrafos: r.paragrafos || [], lista: r.imoveis, nomeLocal: localRegiao(r), css, js, og }));
+}
 await gravar('/404.html', pagina404({ css, js, og: ogHome }));
+// painel de anúncios (estático; a API fica em /api)
+await mkdir(path.join(DIST, 'painel'), { recursive: true });
+for (const f of ['index.html', 'painel.css', 'painel.js']) {
+  const conteudo = (await readFile(path.join(RAIZ, 'src/painel', f), 'utf8')).replaceAll('{{NOME}}', esc(NOME)).replaceAll('{{BAIRROS}}', JSON.stringify((CORRETOR.regioes || []).filter((r) => !r.tipo).map((r) => r.nome)));
+  await writeFile(path.join(DIST, 'painel', f), conteudo);
+}
 await copyFile(path.join(RAIZ, 'src/favicon.svg'), path.join(DIST, 'favicon.svg'));
-await writeFile(path.join(DIST, 'robots.txt'), INDEXAR ? `User-agent: *\nAllow: /\nSitemap: ${abs('/sitemap.xml')}\n` : 'User-agent: *\nDisallow:\n');
-await writeFile(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...imoveis.map(urlImovel)].map((u) => `  <url><loc>${abs(u)}</loc></url>`).join('\n')}\n</urlset>\n`);
+await writeFile(path.join(DIST, 'robots.txt'), INDEXAR ? `User-agent: *\nAllow: /\nDisallow: /painel/\nDisallow: /api/\nSitemap: ${abs('/sitemap.xml')}\n` : 'User-agent: *\nDisallow:\n');
+await writeFile(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...paginasLocais, ...imoveis.map(urlImovel)].map((u) => `  <url><loc>${abs(u)}</loc></url>`).join('\n')}\n</urlset>\n`);
 
-console.log(`Build pronto em ${((Date.now() - inicio) / 1000).toFixed(1)}s: ${imoveis.length} imóveis, ${usadas.size} fotos. BASE_URL = ${BASE_URL}`);
+console.log(`Build pronto em ${((Date.now() - inicio) / 1000).toFixed(1)}s: ${CORRETOR.id}, ${imoveis.length} imóveis (${dados.origem}), ${usadas.size} fotos, ${paginasLocais.length} páginas locais. BASE_URL = ${BASE_URL}`);

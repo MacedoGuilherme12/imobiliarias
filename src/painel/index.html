@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel de anúncios | {{NOME}}</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..640&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/painel/painel.css">
+</head>
+<body>
+<header class="barra">
+  <div class="barra__in">
+    <div><p class="barra__nome">{{NOME}}</p><p class="barra__sub">Painel de anúncios</p></div>
+    <div class="barra__acoes" data-logado hidden>
+      <a class="lnk" href="/" target="_blank" rel="noopener">Ver site</a>
+      <button class="lnk" type="button" data-sair>Sair</button>
+    </div>
+  </div>
+</header>
+
+<main class="pag">
+  <!-- login -->
+  <section data-tela="login" hidden>
+    <form class="caixa login" data-form-login>
+      <h1>Entrar</h1>
+      <label class="campo"><span>Senha do painel</span><input type="password" name="senha" autocomplete="current-password" required></label>
+      <p class="erro" data-erro-login hidden></p>
+      <button class="btn btn--pri" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <!-- lista -->
+  <section data-tela="lista" hidden>
+    <div class="topo-lista">
+      <h1>Meus imóveis</h1>
+      <button class="btn btn--pri" type="button" data-novo>+ Novo imóvel</button>
+    </div>
+    <div class="abas" role="tablist">
+      <button type="button" role="tab" data-aba="ativo" aria-selected="true">No site <b data-conta="ativo"></b></button>
+      <button type="button" role="tab" data-aba="pausado" aria-selected="false">Pausados <b data-conta="pausado"></b></button>
+      <button type="button" role="tab" data-aba="vendido" aria-selected="false">Vendidos <b data-conta="vendido"></b></button>
+    </div>
+    <ul class="lista" data-lista></ul>
+    <p class="vazio" data-vazio hidden>Nenhum imóvel aqui ainda.</p>
+  </section>
+
+  <!-- editor -->
+  <section data-tela="editor" hidden>
+    <form class="editor" data-form-editor novalidate>
+      <div class="topo-lista">
+        <button class="lnk" type="button" data-voltar>← Voltar</button>
+        <h1 data-titulo-editor>Novo imóvel</h1>
+      </div>
+
+      <fieldset class="caixa">
+        <legend>Fotos</legend>
+        <p class="dica">A primeira foto é a capa. Use as setas para mudar a ordem.</p>
+        <ul class="fotos" data-fotos></ul>
+        <label class="btn btn--sec add-foto">+ Adicionar fotos<input type="file" accept="image/*" multiple data-input-fotos hidden></label>
+        <p class="dica" data-progresso hidden></p>
+      </fieldset>
+
+      <fieldset class="caixa grade">
+        <legend>Dados do imóvel</legend>
+        <label class="campo inteiro"><span>Título do anúncio</span><input name="titulo" maxlength="90" required placeholder="Ex.: Apartamento de 3 quartos no Pagani"></label>
+        <label class="campo"><span>Tipo</span><input name="tipo" list="tipos" required placeholder="Apartamento"></label>
+        <label class="campo"><span>Valor (R$)</span><input name="valor" inputmode="numeric" required placeholder="R$ 690.000"></label>
+        <label class="campo"><span>Bairro</span><input name="bairro" list="bairros" required></label>
+        <label class="campo"><span>Cidade</span><input name="cidade" list="cidades" required value="Palhoça"></label>
+        <label class="campo"><span>Quartos</span><input name="quartos" type="number" min="0" inputmode="numeric"></label>
+        <label class="campo"><span>Suítes</span><input name="suites" type="number" min="0" inputmode="numeric"></label>
+        <label class="campo"><span>Banheiros</span><input name="banheiros" type="number" min="0" inputmode="numeric"></label>
+        <label class="campo"><span>Vagas</span><input name="vagas" type="number" min="0" inputmode="numeric"></label>
+        <label class="campo"><span>Área (m²)</span><input name="area" type="number" min="0" inputmode="numeric"></label>
+        <label class="campo"><span>Selo na foto <small>(opcional)</small></span><input name="selo" maxlength="24" placeholder="Ex.: Na planta, Mobiliado"></label>
+        <label class="campo inteiro"><span>Descrição</span><textarea name="descricao" rows="6" maxlength="3000" placeholder="Conte o que o imóvel tem de melhor: posição do sol, vista, lazer do prédio, o que tem perto."></textarea></label>
+      </fieldset>
+
+      <fieldset class="caixa">
+        <legend>Situação</legend>
+        <div class="opcoes">
+          <label><input type="radio" name="status" value="ativo" checked> No site</label>
+          <label><input type="radio" name="status" value="pausado"> Pausado (some do site)</label>
+          <label><input type="radio" name="status" value="vendido"> Vendido (some do site)</label>
+        </div>
+        <label class="check"><input type="checkbox" name="destaque"> Destacar (aparece primeiro no site)</label>
+      </fieldset>
+
+      <p class="erro" data-erro-editor hidden></p>
+      <div class="acoes">
+        <button class="btn btn--pri" type="submit" data-salvar>Salvar</button>
+        <button class="btn btn--perigo" type="button" data-excluir hidden>Excluir imóvel</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<datalist id="tipos"><option>Apartamento</option><option>Casa</option><option>Casa em condomínio</option><option>Cobertura</option><option>Terreno</option><option>Sítio</option><option>Sala comercial</option></datalist>
+<datalist id="bairros"></datalist>
+<datalist id="cidades"><option>Palhoça</option><option>São José</option><option>Florianópolis</option><option>Santo Amaro da Imperatriz</option><option>Biguaçu</option></datalist>
+<div class="aviso" role="status" aria-live="polite" data-aviso hidden></div>
+<script>window.BAIRROS = {{BAIRROS}};</script>
+<script src="/painel/painel.js" defer></script>
+</body>
+</html>

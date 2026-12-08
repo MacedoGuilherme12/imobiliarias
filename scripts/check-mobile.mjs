@@ -4,11 +4,12 @@ import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 import { servir } from './serve.mjs';
 
-const imoveis = JSON.parse(await readFile(new URL('../data/imoveis.json', import.meta.url), 'utf8'));
-const rotas = ['/', ...imoveis.map((i) => `/imovel/${i.slug}/`), '/rota-que-nao-existe/'];
+// Rotas tiradas do sitemap gerado, mais o painel e a página 404.
+const sitemap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
+const rotas = [...[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname), '/painel/', '/rota-que-nao-existe/'];
 const PORTA = 4174;
 const server = await servir(PORTA);
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 let falhas = 0;
 
 for (const largura of [375, 412]) {

@@ -1,0 +1,64 @@
+// Dados do site do Anderson. Textos de bairro são rascunho: revisar com ele.
+export default {
+  id: 'anderson',
+  urlPadrao: 'https://imobiliarias-omega.vercel.app',
+  nome: 'Anderson Zanelatto',
+  primeiroNome: 'Anderson',
+  creci: 'CRECI 38199-F',
+  whatsapp: '5548991731156',
+  whatsappExibicao: '(48) 99173-1156',
+  instagram: '', // ex.: 'https://www.instagram.com/usuario/'
+  endereco: 'Av. Hilza Terezinha Pagani, 222, sala 02',
+  bairroCidade: 'Pagani, Palhoça (SC)',
+  rua: 'Av. Hilza Terezinha Pagani, 222, sala 02',
+  bairro: 'Pagani',
+  cidade: 'Palhoça',
+  uf: 'SC',
+  cep: '',
+  mapa: 'https://www.google.com/maps/search/?api=1&query=Av.+Hilza+Terezinha+Pagani,+222,+Palho%C3%A7a+SC',
+  nota: '5,0',
+  avaliacoes: 50,
+  depoimentos: [
+    'Respondia minhas mensagens em minutos, até no fim de semana. Isso fez diferença na hora de fechar.',
+    'Conhece cada rua do Pagani e da Pedra Branca. Mostrou o que valia a pena e também o que não valia.',
+    'Tudo explicado com calma, documentação conferida e nenhuma surpresa na assinatura. Me senti seguro do início ao fim.',
+  ],
+  home: {
+    titulo: 'Anderson Zanelatto, corretor de imóveis em Palhoça',
+    descricao: 'Imóveis em Palhoça: apartamentos no Pagani e na Pedra Branca, casas em condomínio e sítios de alto padrão. Fale direto com o corretor no WhatsApp.',
+    h1: 'Seu próximo endereço em Palhoça, entre o Pagani e a serra.',
+    intro: 'Sou o Anderson, corretor em Palhoça. Trabalho com apartamentos na planta e prontos no Pagani e na Pedra Branca, casas em condomínio em Santo Amaro e sítios de alto padrão.',
+    heroFoto: 'casa-piscina.jpg',
+    heroAlt: 'Casa com piscina e vista para o céu do fim de tarde',
+  },
+  sobre: {
+    foto: 'anderson.jpg',
+    alt: 'Anderson Zanelatto sentado em uma poltrona',
+    titulo: 'Prazer, eu sou o Anderson',
+    paragrafos: [
+      'Trabalho em Palhoça e região, e é aqui que eu conheço cada detalhe: qual prédio do Pagani tem a melhor planta, qual lado da Pedra Branca pega o sol da manhã, quanto tempo leva de Santo Amaro até a BR-101 no horário de pico.',
+      'Respondo rápido, explico cada etapa da compra e só indico o que eu compraria no seu lugar. Do primeiro contato à entrega das chaves, você fala direto comigo.',
+    ],
+  },
+  // Página principal de SEO local
+  cidadeFoco: {
+    nome: 'Palhoça',
+    slug: 'imoveis-em-palhoca',
+    titulo: 'Imóveis à venda em Palhoça (SC)',
+    paragrafos: [
+      'Palhoça cresceu rápido nos últimos anos e hoje tem opção para cada momento: apartamento perto do comércio no Pagani, bairro planejado na Pedra Branca, casa com quintal ou terreno para construir.',
+      'Aqui estão os imóveis que eu tenho à venda na cidade. Se não encontrar o que procura, me chame no WhatsApp: eu busco para você, inclusive imóveis que ainda não foram anunciados.',
+    ],
+  },
+  // Bairros e regiões com página própria (só é gerada se houver imóvel nela)
+  regioes: [
+    { nome: 'Pagani', slug: 'pagani', cidade: 'Palhoça', linha: 'Lançamentos e prontos, perto de tudo',
+      paragrafos: ['O Pagani é um dos bairros mais procurados de Palhoça: tem comércio, escolas e serviços perto, e acesso rápido à BR-101 para quem trabalha em São José ou Florianópolis.', 'Tenho opções na planta e prontas para morar, de dois e três quartos.'] },
+    { nome: 'Pedra Branca', slug: 'pedra-branca', cidade: 'Palhoça', linha: 'Bairro planejado, dá para viver a pé',
+      paragrafos: ['A Pedra Branca é um bairro planejado de Palhoça, com calçadas largas, praças e comércio de rua. Dá para resolver muita coisa a pé.', 'É uma boa escolha para famílias e para quem quer apartamento com vista para a serra.'] },
+    { nome: 'Quinta dos Guimarães', slug: 'quinta-dos-guimaraes', cidade: 'Santo Amaro da Imperatriz', linha: 'Casas em condomínio em Santo Amaro',
+      paragrafos: ['Casas em condomínio fechado em Santo Amaro da Imperatriz, para quem quer espaço, segurança e a serra por perto, a poucos minutos de Palhoça.'] },
+    { nome: 'Sítios', slug: 'sitios', tipo: 'Sítio', cidade: '', linha: 'Alto padrão entre a mata e o rio',
+      paragrafos: ['Sítios e chácaras de alto padrão na região de Palhoça e Santo Amaro da Imperatriz, com mata nativa, água e acesso asfaltado.'] },
+  ],
+};

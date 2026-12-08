@@ -1,8 +1,9 @@
-// Anderson Zanelatto: interações do site (filtros, simulador, galeria, contato)
+// Site do corretor: interações do site (filtros, simulador, galeria, contato)
 (() => {
   'use strict';
 
-  const WHATSAPP = '5548991731156';
+  const WHATSAPP = document.body.dataset.whats;
+  const NOME = document.body.dataset.nome;
   const abrirWhatsApp = (msg) => {
     const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
     const janela = window.open(url, '_blank', 'noopener');
@@ -116,7 +117,7 @@
 
     sim.mensagem = () => {
       const u = ultimo;
-      const linhas = ['Olá, Anderson! Fiz uma simulação no seu site.', ''];
+      const linhas = [`Olá, ${NOME}! Fiz uma simulação no seu site.`, ''];
       if (sim.dataset.imovel) linhas.push(`Imóvel: ${sim.dataset.imovel}`);
       linhas.push(
         `Valor: ${moeda.format(u.valor)}`,
@@ -196,7 +197,7 @@
       if (!okNome) { contato.nome.focus(); return; }
       if (!okTel) { contato.telefone.focus(); return; }
       const msg = [
-        `Olá, Anderson! Meu nome é ${contato.nome.value.trim()}.`,
+        `Olá, ${NOME}! Meu nome é ${contato.nome.value.trim()}.`,
         `Quero: ${contato.interesse.value.toLowerCase()}.`,
         contato.mensagem.value.trim() && `Mensagem: ${contato.mensagem.value.trim()}`,
         `Meu WhatsApp: ${contato.telefone.value.trim()}`,
