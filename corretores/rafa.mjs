@@ -8,7 +8,7 @@ export default {
   slogan: '',
   // Grafite e bronze, para não confundir com o Anderson
   cores: { serra: '#1d1b18', 'serra-escura': '#121110', cobre: '#c89b5a', 'cobre-claro': '#e2bf86', 'cobre-texto': '#7a5a2e', areia: '#f5f1ea', 'areia-2': '#ebe4d8', papel: '#fcfaf6', linha: '#ddd3c2', suave: '#5c554b' },
-  creci: 'CRECI 00000-F', // TODO
+  creci: 'CRECI a confirmar', // TODO
   whatsapp: '5548991684544', // TODO: WhatsApp do Rafa (provisório: SistemFlow)
   whatsappExibicao: '(48) 99168-4544',
   instagram: '',
