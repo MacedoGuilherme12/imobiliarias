@@ -793,4 +793,4 @@ a.regiao { text-decoration: none; color: inherit; }
   .marca:has(.marca__logo) .marca__nome { font-size: 15.5px; }
   .marca__logo { height: 32px; }
 }
-@media (max-width: 420px) { [data-layout='3'] .marca__nome { font-size: 13px; letter-spacing: 0.02em; } [data-layout='3'] .topo__link--destaque { padding: 0 14px; letter-spacing: 0.06em; } }
+@media (max-width: 420px) { [data-layout='3'] .marca__nome { font-size: 13px; letter-spacing: 0.02em; white-space: normal; line-height: 1.1; } [data-layout='3'] .topo__link--destaque { padding: 0 14px; letter-spacing: 0.06em; } }

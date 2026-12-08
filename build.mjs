@@ -44,6 +44,7 @@ const FONTES = {
 // Monograma da marca (mesmo desenho das opções de logo), em currentColor.
 const MONOGRAMAS = {
   AZ: '<path d="M14 96 L56 8 L98 96"/><path d="M56 8 L132 8 L62 96 L138 96" stroke-width="3.3"/>',
+  RB: '<path d="M18 96 L18 8 L62 8 Q86 8 86 30 Q86 52 62 52 L18 52 M50 52 L92 96"/><path d="M100 8 L100 96 L126 96 Q146 96 146 74 Q146 52 124 52 L100 52 M100 8 L122 8 Q140 8 140 29 Q140 50 120 52" stroke-width="3.3"/>',
   RS: '<path d="M18 96 L18 8 L62 8 Q86 8 86 30 Q86 52 62 52 L18 52 M50 52 L92 96"/><path d="M138 16 Q130 8 112 8 Q92 8 92 28 Q92 46 114 50 Q138 54 138 74 Q138 96 112 96 Q94 96 86 86" stroke-width="3.3"/>',
 };
 const LOGO = CORRETOR.logo;
