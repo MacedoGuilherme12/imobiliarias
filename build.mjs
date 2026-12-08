@@ -27,7 +27,15 @@ function noLocal(i, r) { return (!r.tipo || i.tipo === r.tipo) && (r.tipo ? true
 const urlRegiao = (r) => `/imoveis/${r.slug}/`;
 const urlCidade = () => `/${CORRETOR.cidadeFoco.slug}/`;
 const LAYOUT = ['1', '2', '3'].includes(process.env.LAYOUT) ? process.env.LAYOUT : '1';
-const LAYOUTS = { 1: 'Elegante', 2: 'Claro', 3: 'Noturno' };
+const LAYOUTS = { 1: 'Clássico', 2: 'Moderno', 3: 'Editorial' };
+// No rascunho entram os três layouts (o CSS mostra só o ativo); no site final, só o escolhido.
+const ATIVOS = INDEXAR ? [LAYOUT] : ['1', '2', '3'];
+const v = (ns, html) => { const lista = String(ns).split(''); return lista.some((n) => ATIVOS.includes(n)) ? `<div class="v ${lista.map((n) => 'v' + n).join(' ')}">${html}</div>` : ''; };
+const FONTES = {
+  1: 'family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300..600',
+  2: 'family=Plus+Jakarta+Sans:wght@400..800',
+  3: 'family=Syne:wght@500..800&family=Manrope:wght@300..700',
+};
 // Monograma da marca (mesmo desenho das opções de logo), em currentColor.
 const MONOGRAMAS = {
   AZ: '<path d="M14 96 L56 8 L98 96"/><path d="M56 8 L132 8 L62 96 L138 96" stroke-width="3.3"/>',
@@ -154,7 +162,7 @@ ${INDEXAR ? '' : '<meta name="robots" content="noindex">\n'}<link rel="canonical
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${ATIVOS.map((n) => FONTES[n]).join('&')}&display=swap">
 <link rel="stylesheet" href="${css}">
 ${coresCss ? `<style>:root{${coresCss}}</style>` : ''}
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>\n` : ''}</head>`;
@@ -176,6 +184,7 @@ function topo({ prefixo = '' } = {}) {
 
 function rodape() {
   return `<footer class="rodape">
+  ${v(3, `<div class="wrap"><p class="rodape__gigante" aria-hidden="true">${esc(NOME)}</p></div>`)}
   <div class="wrap rodape__inner">
     <div>
       <p class="rodape__nome">${esc(NOME)}</p>
@@ -327,6 +336,57 @@ function jsonldImovel(im, caminho) {
   }];
 }
 
+// ---------- aberturas dos layouts 2 e 3 ----------
+
+const nBairros = new Set(imoveis.map((i) => i.bairro)).size;
+const destaque = imoveis[0];
+
+function heroModerno() {
+  return `<section class="hero2" aria-labelledby="hero2-titulo">
+    <div class="wrap hero2__grid">
+      <div class="hero2__texto">
+        ${temNota ? `<a class="hero2__chip" href="#reputacao">${estrelas()}<span><strong>${CORRETOR.nota}</strong> no Google, ${CORRETOR.avaliacoes} avaliações</span></a>` : ''}
+        <h1 id="hero2-titulo">${esc(CORRETOR.home.h1)}</h1>
+        <p class="hero2__intro">${esc(CORRETOR.home.intro)}</p>
+        <div class="hero2__acoes">
+          <a class="btn btn--primario" href="#imoveis">Ver imóveis</a>
+          <a class="btn btn--linha" href="${wa(`Olá, ${PRIMEIRO}! Vim pelo seu site.`)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-whats"/></svg>WhatsApp</a>
+        </div>
+        <ul class="hero2__numeros">
+          <li><strong>${imoveis.length}</strong><span>imóveis à venda</span></li>
+          <li><strong>${nBairros}</strong><span>${nBairros === 1 ? 'bairro' : 'bairros'}</span></li>
+          ${temNota ? `<li><strong>${CORRETOR.nota}</strong><span>nota no Google</span></li>` : ''}
+        </ul>
+      </div>
+      <div class="hero2__visual">
+        ${img(HERO, { alt: CORRETOR.home.heroAlt, eager: true, cls: 'hero2__foto', sizes: '(min-width: 900px) 560px, 100vw' })}
+        <div class="hero2__corretor">
+          ${img(FOTO_SOBRE, { alt: '', cls: 'hero2__avatar', sizes: '64px' })}
+          <div><strong>${esc(NOME)}</strong><span>${CORRETOR.creci}</span></div>
+        </div>
+        ${destaque ? `<a class="hero2__destaque" href="${urlImovel(destaque)}"><span>Destaque em ${esc(destaque.bairro)}</span><strong>${brl(destaque.valor)}</strong></a>` : ''}
+      </div>
+    </div>
+  </section>`;
+}
+
+function heroEditorial() {
+  const nomes = [CORRETOR.cidadeFoco.nome, ...(CORRETOR.regioes || []).map((r) => r.nome)];
+  const fita = nomes.map((n) => `<span>${esc(n)}</span>`).join('<i>✦</i>');
+  return `<section class="hero3" aria-labelledby="hero3-titulo">
+    ${img(HERO, { alt: CORRETOR.home.heroAlt, eager: true, cls: 'hero3__foto' })}
+    <div class="wrap hero3__conteudo">
+      <p class="hero3__rotulo"><span>${esc(NOME)}</span><span>Corretor em ${esc(CORRETOR.cidadeFoco.nome)}</span></p>
+      <h1 id="hero3-titulo" class="hero3__titulo">${esc(CORRETOR.home.h1)}</h1>
+      <div class="hero3__base">
+        <p>${esc(CORRETOR.home.intro)}</p>
+        <a class="hero3__seta" href="#imoveis">Ver imóveis <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </section>
+  <div class="letreiro" aria-hidden="true"><div class="letreiro__trilho"><div>${fita}<i>✦</i></div><div>${fita}<i>✦</i></div></div></div>`;
+}
+
 // ---------- páginas ----------
 
 function paginaHome({ css, js, og }) {
@@ -341,13 +401,13 @@ function paginaHome({ css, js, og }) {
     jsonld: jsonldCorretor(),
     css,
   })}
-<body data-whats="${CORRETOR.whatsapp}" data-nome="${esc(PRIMEIRO)}">
+<body class="pagina-home" data-whats="${CORRETOR.whatsapp}" data-nome="${esc(PRIMEIRO)}">
 ${ICONES}
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 ${faixa()}
 ${topo()}
 <main id="conteudo">
-  <section class="abertura" aria-labelledby="abertura-titulo">
+  ${v(1, `<section class="abertura" aria-labelledby="abertura-titulo">
     ${img(HERO, { alt: CORRETOR.home.heroAlt, eager: true, cls: 'abertura__foto' })}
     <div class="wrap abertura__texto">
       <h1 id="abertura-titulo">${esc(CORRETOR.home.h1)}</h1>
@@ -355,7 +415,9 @@ ${topo()}
     </div>
     <div class="abertura__base">${serra('serra--abertura')}</div>
     ${temNota ? `<div class="wrap abertura__selo">${selo()}</div>` : ''}
-  </section>
+  </section>`)}
+  ${v(2, heroModerno())}
+  ${v(3, heroEditorial())}
 
   <section class="busca" id="buscar" aria-labelledby="busca-titulo">
     <div class="wrap">
