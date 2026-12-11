@@ -67,7 +67,7 @@ export default {
     menu: 'Minha Casa, Minha Vida',
     titulo: 'Minha Casa, Minha Vida em Palhoça e região',
     h1: 'Minha Casa, Minha Vida em Palhoça e região',
-    nomeLocal: 'pelo Minha Casa, Minha Vida em Palhoça e região',
+    nomeLocal: 'do Minha Casa, Minha Vida em Palhoça e região',
     paragrafos: [
       'O Minha Casa, Minha Vida é o programa do governo federal que ajuda famílias a comprar o primeiro imóvel com juros menores e, conforme a renda, com subsídio.',
       'Eu te ajudo a ver em qual faixa você se encaixa, simular a parcela e reunir a documentação para o banco. As faixas de renda e as condições são definidas pelo governo e pela Caixa e podem mudar.',
