@@ -86,6 +86,7 @@
           <label><input type="radio" name="status" value="vendido"> Vendido (some do site)</label>
         </div>
         <label class="check"><input type="checkbox" name="destaque"> Destacar (aparece primeiro no site)</label>
+        <label class="check" data-bonus-campo hidden><input type="checkbox" name="bonus"> <span data-bonus-rotulo></span></label>
       </fieldset>
 
       <p class="erro" data-erro-editor hidden></p>
@@ -101,7 +102,7 @@
 <datalist id="bairros"></datalist>
 <datalist id="cidades"><option>Palhoça</option><option>São José</option><option>Florianópolis</option><option>Santo Amaro da Imperatriz</option><option>Biguaçu</option></datalist>
 <div class="aviso" role="status" aria-live="polite" data-aviso hidden></div>
-<script>window.BAIRROS = {{BAIRROS}};</script>
+<script>window.BAIRROS = {{BAIRROS}}; window.BONUS = {{BONUS}};</script>
 <script src="/painel/painel.js" defer></script>
 </body>
 </html>
