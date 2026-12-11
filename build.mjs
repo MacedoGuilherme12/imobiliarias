@@ -54,6 +54,36 @@ const simbolo = () => LOGO ? logoImg('marca', 'marca__logo') : (MONOGRAMAS[CORRE
 const coresCss = Object.entries(CORRETOR.cores || {}).map(([k, v]) => `--${k}:${v}`).join(';');
 const naCidade = imoveis.filter((i) => i.cidade === CORRETOR.cidadeFoco.nome);
 
+// Página bônus do contrato (alto padrão no Anderson, Minha Casa, Minha Vida no Rafa):
+// entram os imóveis marcados no painel e, se o corretor tiver valorMinimo, os acima dele.
+const BONUS = CORRETOR.bonus || null;
+const noBonus = (i) => Boolean(i[BONUS.campo]) || Boolean(BONUS.valorMinimo && i.valor >= BONUS.valorMinimo);
+const listaBonus = BONUS ? imoveis.filter(noBonus) : [];
+const urlBonus = () => `/${BONUS.slug}/`;
+const URL_PRIVACIDADE = '/politica-de-privacidade/';
+
+// Rastreamento (GTM, GA4, Meta Pixel), só com consentimento. IDs das contas do cliente,
+// pela Vercel (GTM_ID, GA4_ID, META_PIXEL_ID) ou no arquivo do corretor.
+const idValido = (nome, valor, re) => {
+  if (!valor) return '';
+  if (re.test(valor)) return valor;
+  console.warn(`${nome} ignorado: formato inválido (${valor})`);
+  return '';
+};
+const RASTREIO = {
+  gtm: idValido('GTM_ID', process.env.GTM_ID || CORRETOR.rastreamento?.gtm, /^GTM-[A-Z0-9]{4,12}$/),
+  ga4: idValido('GA4_ID', process.env.GA4_ID || CORRETOR.rastreamento?.ga4, /^G-[A-Z0-9]{4,15}$/),
+  metaPixel: idValido('META_PIXEL_ID', process.env.META_PIXEL_ID || CORRETOR.rastreamento?.metaPixel, /^\d{6,20}$/),
+};
+const TEM_RASTREIO = Boolean(RASTREIO.gtm || RASTREIO.ga4 || RASTREIO.metaPixel);
+// O aviso de cookies aparece quando há rastreamento; no rascunho aparece sempre, para revisão.
+const MOSTRAR_COOKIES = TEM_RASTREIO || !INDEXAR;
+const usaEstatistica = Boolean(RASTREIO.gtm || RASTREIO.ga4) || !INDEXAR;
+const usaMarketing = Boolean(RASTREIO.gtm || RASTREIO.metaPixel) || !INDEXAR;
+
+// Valores iniciais do simulador (a taxa fica no arquivo do corretor).
+const SIM = { entrada: 20, prazo: 30, juros: 11, ...(CORRETOR.simulador || {}) };
+
 // ---------- utilidades ----------
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -150,7 +180,7 @@ function head({ titulo, descricao, caminho, ogImagem, ogAlt, css, jsonld = null 
 <html lang="pt-BR" data-layout="${LAYOUT}">
 <head>
 <meta charset="utf-8">
-${INDEXAR ? '' : `<script>try{var l=new URLSearchParams(location.search).get('layout')||localStorage.getItem('layout');if(/^[123]$/.test(l)){document.documentElement.dataset.layout=l;localStorage.setItem('layout',l)}}catch(e){}</script>`}
+${MOSTRAR_COOKIES ? `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});window.RASTREIO=${JSON.stringify(RASTREIO)};</script>\n` : ''}${INDEXAR ? '' : `<script>try{var l=new URLSearchParams(location.search).get('layout')||localStorage.getItem('layout');if(/^[123]$/.test(l)){document.documentElement.dataset.layout=l;localStorage.setItem('layout',l)}}catch(e){}</script>`}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(descricao)}">
@@ -203,7 +233,7 @@ function rodape() {
     </div>
     <nav class="rodape__col" aria-label="Rodapé">
       <h2 class="rodape__titulo">Site</h2>
-      <ul><li><a href="${prefixo}#imoveis">Imóveis à venda</a></li><li><a href="${prefixo}#simular">Simular parcela</a></li><li><a href="${prefixo}#sobre">Sobre mim</a></li><li><a href="${prefixo}#contato">Contato</a></li></ul>
+      <ul><li><a href="${prefixo}#imoveis">Imóveis à venda</a></li><li><a href="${prefixo}#simular">Simular parcela</a></li><li><a href="${prefixo}#sobre">Sobre mim</a></li><li><a href="${prefixo}#contato">Contato</a></li>${BONUS ? `<li><a href="${urlBonus()}">${esc(BONUS.menu)}</a></li>` : ''}</ul>
     </nav>
     <div class="rodape__col">
       <h2 class="rodape__titulo">Onde atendo</h2>
@@ -220,6 +250,7 @@ function rodape() {
   </div>
   <div class="wrap rodape__base">
     <p>© ${new Date().getFullYear()} ${esc(NOME)}. ${CORRETOR.creci}.</p>
+    <p class="rodape__legal"><a href="${URL_PRIVACIDADE}">Política de privacidade</a>${MOSTRAR_COOKIES ? '<button type="button" class="rodape__cookies" data-cookies-abrir>Gerenciar cookies</button>' : ''}</p>
     ${INDEXAR ? '' : '<p class="rodape__aviso">Site em rascunho. Imóveis e valores ilustrativos.</p>'}
   </div>
 </footer>`;
@@ -268,15 +299,15 @@ function simulador({ valor, imovel = '', link = '' }) {
         </div>
         <div class="campo campo--faixa">
           <div class="campo__linha"><label for="sim-entrada">Entrada</label><output for="sim-entrada" data-sim-out="entrada"></output></div>
-          <input id="sim-entrada" type="range" min="5" max="80" step="1" value="20" data-sim-entrada>
+          <input id="sim-entrada" type="range" min="5" max="80" step="1" value="${SIM.entrada}" data-sim-entrada>
         </div>
         <div class="campo campo--faixa">
           <div class="campo__linha"><label for="sim-prazo">Prazo</label><output for="sim-prazo" data-sim-out="prazo"></output></div>
-          <input id="sim-prazo" type="range" min="5" max="35" step="1" value="30" data-sim-prazo>
+          <input id="sim-prazo" type="range" min="5" max="35" step="1" value="${SIM.prazo}" data-sim-prazo>
         </div>
         <div class="campo campo--faixa">
           <div class="campo__linha"><label for="sim-juros">Juros ao ano</label><output for="sim-juros" data-sim-out="juros"></output></div>
-          <input id="sim-juros" type="range" min="7" max="15" step="0.1" value="11" data-sim-juros>
+          <input id="sim-juros" type="range" min="4" max="15" step="0.1" value="${SIM.juros}" data-sim-juros>
         </div>
       </form>
       <div class="sim__resultado" aria-live="polite">
@@ -290,7 +321,7 @@ function simulador({ valor, imovel = '', link = '' }) {
           <div><dt>Última parcela (SAC)</dt><dd data-sim-r="sacN">-</dd></div>
         </dl>
         <button type="button" class="btn btn--whats" data-sim-enviar><svg aria-hidden="true"><use href="#i-whats"/></svg>Enviar simulação no WhatsApp</button>
-        <p class="sim__nota">Cálculo aproximado, sem seguros e taxas. A renda mínima considera a parcela em até 30% da renda.</p>
+        <p class="sim__nota">Os valores são estimativos e dependem da aprovação do banco. O cálculo não inclui seguros e taxas, e a renda mínima considera a parcela em até 30% da renda.</p>
       </div>
     </div>
   </div>
@@ -310,7 +341,31 @@ function reputacao({ titulo = 'O que dizem os clientes', id = 'reputacao' } = {}
 </div>`;
 }
 
-const scriptTag = (js) => `<script src="${js}" defer></script>`;
+// Aviso de cookies (LGPD): aceitar, recusar ou escolher por categoria. Nada de estatística
+// ou marketing carrega antes da escolha (ver src/app.js).
+function avisoCookies() {
+  if (!MOSTRAR_COOKIES) return '';
+  const usos = [usaEstatistica && 'de estatística, para entender as visitas', usaMarketing && 'de marketing, para medir anúncios'].filter(Boolean).join(', e ');
+  return `<div class="cookies" data-cookies hidden role="region" aria-label="Aviso de cookies">
+  <div class="cookies__caixa">
+    <p class="cookies__titulo">Cookies neste site</p>
+    <p class="cookies__texto">Uso cookies ${usos}. Eles só são ativados se você aceitar, e você pode mudar a escolha quando quiser. <a href="${URL_PRIVACIDADE}">Política de privacidade</a></p>
+    <form class="cookies__opcoes" data-cookies-opcoes hidden>
+      <label><input type="checkbox" checked disabled> Necessários <small>(sempre ativos: guardam esta escolha)</small></label>
+      ${usaEstatistica ? '<label><input type="checkbox" name="estatistica"> Estatística <small>(Google Analytics)</small></label>' : ''}
+      ${usaMarketing ? '<label><input type="checkbox" name="marketing"> Marketing <small>(Meta Pixel, do Instagram e Facebook)</small></label>' : ''}
+    </form>
+    <div class="cookies__acoes">
+      <button type="button" class="btn btn--linha" data-cookies-acao="recusar">Recusar</button>
+      <button type="button" class="btn btn--linha" data-cookies-acao="personalizar">Personalizar</button>
+      <button type="button" class="btn btn--primario" data-cookies-acao="aceitar">Aceitar</button>
+    </div>
+  </div>
+</div>`;
+}
+
+// Fim de toda página: aviso de cookies e o script do site.
+const scriptTag = (js) => `${avisoCookies()}\n<script src="${js}" defer></script>`;
 
 const temNota = Boolean(CORRETOR.avaliacoes);
 
@@ -491,6 +546,7 @@ ${topo()}
       <div class="grade-cards" data-lista>
         ${imoveis.map((im) => card(im)).join('\n')}
       </div>
+      ${BONUS ? `<p class="imoveis__bonus"><a class="btn btn--linha" href="${urlBonus()}">${esc(BONUS.chamada || BONUS.h1)}</a></p>` : ''}
       <div class="vazio" data-vazio hidden>
         <p>Nenhum imóvel com esses filtros por aqui. Mude o bairro ou a faixa de valor, ou me conte o que você procura que eu busco para você.</p>
         <button type="button" class="btn btn--linha" data-limpar>Limpar filtros</button>
@@ -636,10 +692,10 @@ ${scriptTag(js)}
 }
 
 // Página de SEO local: a cidade foco (Palhoça) ou um bairro/região.
-function paginaLista({ caminho, titulo, h1, paragrafos, lista, nomeLocal, css, js, og }) {
+function paginaLista({ caminho, titulo, h1, paragrafos, lista, nomeLocal, css, js, og, descricao: desc = '', cta = '' }) {
   const outras = regioesComImoveis.filter((r) => urlRegiao(r) !== caminho);
   const msg = `Olá, ${PRIMEIRO}! Vi os imóveis ${nomeLocal} no seu site e quero conversar.`;
-  const descricao = `${plural(lista.length, 'imóvel', 'imóveis')} à venda ${nomeLocal}. ${paragrafos[0] || ''}`.slice(0, 160);
+  const descricao = (desc || `${plural(lista.length, 'imóvel', 'imóveis')} à venda ${nomeLocal}. ${paragrafos[0] || ''}`).slice(0, 160);
   const jsonld = [{
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [
@@ -662,12 +718,12 @@ ${topo({ prefixo: '/' })}
       <nav class="migalhas" aria-label="Você está em"><a href="/">Início</a> <span aria-hidden="true">/</span> <span>${esc(h1)}</span></nav>
       <h1 id="local-titulo" class="local__titulo">${esc(h1)}</h1>
       <div class="local__texto">${paragrafos.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
-      <p class="imoveis__conta">${plural(lista.length, 'imóvel', 'imóveis')}</p>
+      ${lista.length ? `<p class="imoveis__conta">${plural(lista.length, 'imóvel', 'imóveis')}</p>
       <div class="grade-cards">
         ${lista.map((im) => card(im)).join('\n')}
-      </div>
+      </div>` : ''}
       <div class="local__cta">
-        <p>Não achou o que procura ${nomeLocal}? Me conte o que você precisa que eu busco para você.</p>
+        <p>${esc(cta || `Não achou o que procura ${nomeLocal}? Me conte o que você precisa que eu busco para você.`)}</p>
         <a class="btn btn--whats" href="${wa(msg)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-whats"/></svg>Falar no WhatsApp</a>
       </div>
       ${outras.length || caminho !== urlCidade() ? `<nav class="local__outras" aria-label="Outras regiões">
@@ -697,6 +753,51 @@ ${topo({ prefixo: '/' })}
   <h1>Este imóvel não está mais aqui</h1>
   <p>Ele pode ter sido vendido ou o link mudou. Veja os imóveis disponíveis ou me chame no WhatsApp.</p>
   <a class="btn btn--primario" href="/#imoveis">Ver imóveis disponíveis</a>
+</main>
+${rodape()}
+${flutuante(`Olá, ${PRIMEIRO}! Vim pelo seu site.`)}
+${scriptTag(js)}
+</body>
+</html>`;
+}
+
+// Política de privacidade (contrato, item 11): modelo para o corretor revisar antes de publicar.
+function paginaPrivacidade({ css, js, og }) {
+  const ferramentas = [
+    usaEstatistica && 'Estatística: Google Analytics, do Google, para contar visitas e ver quais páginas e imóveis interessam mais (páginas vistas, tempo na página, tipo de aparelho e região aproximada)',
+    usaMarketing && 'Marketing: Meta Pixel, da Meta (Instagram e Facebook), para medir os resultados de anúncios e mostrar anúncios a quem já visitou o site',
+  ].filter(Boolean);
+  const secoes = [
+    ['Quem cuida dos seus dados', [`${NOME}, corretor de imóveis, ${CORRETOR.creci}, ${ENDERECO}. Para qualquer assunto sobre os seus dados, fale comigo pelo WhatsApp ${CORRETOR.whatsappExibicao}.`]],
+    ['Quais dados eu recebo', [
+      'O formulário de contato e o simulador não guardam nada neste site. Quando você envia, a mensagem abre no seu WhatsApp, e eu recebo o que você escreveu: nome, telefone, o que procura e, se for o caso, a simulação.',
+      ferramentas.length ? 'Se você aceitar os cookies, as ferramentas abaixo registram dados de navegação, sem o seu nome.' : 'Este site não usa cookies de estatística nem de marketing.',
+    ]],
+    ...(ferramentas.length ? [['Cookies e ferramentas', [
+      'Necessários: guardam no seu navegador a sua escolha sobre cookies. Ficam sempre ativos.',
+      ...ferramentas.map((f) => `${f}. Só é ativado se você aceitar.`),
+      'Você pode aceitar, recusar ou escolher por categoria, e mudar a escolha a qualquer momento no link “Gerenciar cookies”, no rodapé.',
+    ]]] : []),
+    ['Para que eu uso', [`Para responder o seu contato, enviar opções de imóveis e acompanhar o seu atendimento.${ferramentas.length ? ' Os dados de navegação servem para melhorar o site e os anúncios.' : ''}`]],
+    ['Base legal', [`Trato os seus dados conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018): para atender ao contato que você pediu${ferramentas.length ? ' e, no caso dos cookies de estatística e de marketing, com o seu consentimento' : ''}.`]],
+    ['Com quem os dados são compartilhados', [
+      `Não vendo os seus dados. Eles passam pelos serviços necessários para o site funcionar: a hospedagem do site (Vercel)${ferramentas.length ? ', o WhatsApp e, se você aceitar, o Google e a Meta' : ' e o WhatsApp'}. Quando você decide comprar, os dados necessários vão para quem participa do negócio, como o banco e o cartório.`,
+    ]],
+    ['Por quanto tempo', [`Guardo as conversas enquanto durar o seu atendimento e pelo tempo que a lei exigir.${ferramentas.length ? ' Os dados de navegação ficam pelo prazo configurado em cada ferramenta.' : ''}`]],
+    ['Seus direitos', [`Você pode pedir para confirmar se tenho dados seus, ver, corrigir ou apagar esses dados${ferramentas.length ? ', e retirar o seu consentimento' : ''}. É só me chamar no WhatsApp. Você também pode reclamar na Autoridade Nacional de Proteção de Dados (ANPD).`]],
+  ];
+  return `${head({ titulo: `Política de privacidade | ${NOME}`, descricao: `Como ${NOME} trata os seus dados e usa cookies neste site.`, caminho: URL_PRIVACIDADE, ogImagem: og, ogAlt: NOME, css })}
+<body data-whats="${CORRETOR.whatsapp}" data-nome="${esc(PRIMEIRO)}">
+${ICONES}
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+${faixa()}
+${topo({ prefixo: '/' })}
+<main id="conteudo" class="wrap legal">
+  <nav class="migalhas" aria-label="Você está em"><a href="/">Início</a> <span aria-hidden="true">/</span> <span>Política de privacidade</span></nav>
+  <h1 class="local__titulo">Política de privacidade</h1>
+  <p class="legal__data">Atualizada em ${esc(CORRETOR.privacidadeAtualizada || 'dezembro de 2026')}.</p>
+  ${secoes.map(([t, ps]) => `<h2>${esc(t)}</h2>\n  ${ps.map((x) => `<p>${esc(x)}</p>`).join('\n  ')}`).join('\n  ')}
+  ${MOSTRAR_COOKIES ? '<p><button type="button" class="btn btn--linha" data-cookies-abrir>Gerenciar cookies</button></p>' : ''}
 </main>
 ${rodape()}
 ${flutuante(`Olá, ${PRIMEIRO}! Vim pelo seu site.`)}
@@ -751,11 +852,22 @@ for (const r of regioesComImoveis) {
   paginasLocais.push(urlRegiao(r));
   await gravar(urlRegiao(r), paginaLista({ caminho: urlRegiao(r), titulo: h1, h1, paragrafos: r.paragrafos || [], lista: r.imoveis, nomeLocal: localRegiao(r), css, js, og }));
 }
+if (BONUS) {
+  const og = listaBonus[0] && metaFotos[listaBonus[0].fotos[0]] ? `/og/${listaBonus[0].slug}.jpg` : ogHome;
+  paginasLocais.push(urlBonus());
+  await gravar(urlBonus(), paginaLista({
+    caminho: urlBonus(), titulo: BONUS.titulo, h1: BONUS.h1, paragrafos: BONUS.paragrafos || [], lista: listaBonus, nomeLocal: BONUS.nomeLocal, css, js, og,
+    descricao: BONUS.descricao || `${BONUS.h1}. ${(BONUS.paragrafos || [])[0] || ''}`,
+    cta: listaBonus.length ? '' : `Os imóveis desta página estão sendo cadastrados. Me conte o que você procura que eu te mostro as opções.`,
+  }));
+}
+await gravar(URL_PRIVACIDADE, paginaPrivacidade({ css, js, og: ogHome }));
 await gravar('/404.html', pagina404({ css, js, og: ogHome }));
 // painel de anúncios (estático; a API fica em /api)
 await mkdir(path.join(DIST, 'painel'), { recursive: true });
 for (const f of ['index.html', 'painel.css', 'painel.js']) {
-  const conteudo = (await readFile(path.join(RAIZ, 'src/painel', f), 'utf8')).replaceAll('{{NOME}}', esc(NOME)).replaceAll('{{BAIRROS}}', JSON.stringify((CORRETOR.regioes || []).filter((r) => !r.tipo).map((r) => r.nome)));
+  const conteudo = (await readFile(path.join(RAIZ, 'src/painel', f), 'utf8')).replaceAll('{{NOME}}', esc(NOME)).replaceAll('{{BAIRROS}}', JSON.stringify((CORRETOR.regioes || []).filter((r) => !r.tipo).map((r) => r.nome)))
+    .replaceAll('{{BONUS}}', JSON.stringify(BONUS ? { campo: BONUS.campo, rotulo: BONUS.rotuloPainel } : null).replace(/</g, '\\u003c'));
   await writeFile(path.join(DIST, 'painel', f), conteudo);
 }
 await copyFile(path.join(RAIZ, 'src/favicon.svg'), path.join(DIST, 'favicon.svg'));

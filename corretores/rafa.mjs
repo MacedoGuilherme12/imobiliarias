@@ -12,8 +12,8 @@ export default {
   // Verde e dourado do selo
   cores: { serra: '#14532d', 'serra-escura': '#0c3a1d', cobre: '#c9a043', 'cobre-claro': '#e6c878', 'cobre-texto': '#7a5a1e', areia: '#f5f1e6', 'areia-2': '#ebe4d2', papel: '#fcfaf3', linha: '#ddd5c0', suave: '#566052' },
   creci: 'CRECI 71729-F',
-  whatsapp: '5548991684544', // TODO: WhatsApp do Rafa (provisório: SistemFlow)
-  whatsappExibicao: '(48) 99168-4544',
+  whatsapp: '5548991162397', // WhatsApp do contrato
+  whatsappExibicao: '(48) 99116-2397',
   instagram: '',
   endereco: 'Palhoça (SC)',
   bairroCidade: 'Palhoça (SC)',
@@ -51,4 +51,26 @@ export default {
     paragrafos: ['Os imóveis que eu tenho à venda em Palhoça. Se não encontrar o que procura, me chame no WhatsApp que eu busco para você.'],
   },
   regioes: [],
+  // Valores iniciais do simulador (contrato, item 5). A SistemFlow atualiza a taxa aqui
+  // quando os bancos mudarem; o visitante ajusta tudo na página.
+  simulador: { entrada: 20, prazo: 30, juros: 11 },
+  // Rastreamento (contrato, item 10): IDs das contas do cliente. Também dá para usar as
+  // variáveis GTM_ID, GA4_ID e META_PIXEL_ID na Vercel. Vazio = nada é carregado.
+  rastreamento: { gtm: '', ga4: '', metaPixel: '' },
+  // Página bônus do contrato (item 4): Minha Casa, Minha Vida. Entram os imóveis
+  // marcados no painel como "Minha Casa, Minha Vida".
+  bonus: {
+    slug: 'minha-casa-minha-vida',
+    campo: 'mcmv',
+    rotuloPainel: 'Minha Casa, Minha Vida (aparece na página do programa)',
+    chamada: 'Ver imóveis do Minha Casa, Minha Vida',
+    menu: 'Minha Casa, Minha Vida',
+    titulo: 'Minha Casa, Minha Vida em Palhoça e região',
+    h1: 'Minha Casa, Minha Vida em Palhoça e região',
+    nomeLocal: 'pelo Minha Casa, Minha Vida em Palhoça e região',
+    paragrafos: [
+      'O Minha Casa, Minha Vida é o programa do governo federal que ajuda famílias a comprar o primeiro imóvel com juros menores e, conforme a renda, com subsídio.',
+      'Eu te ajudo a ver em qual faixa você se encaixa, simular a parcela e reunir a documentação para o banco. As faixas de renda e as condições são definidas pelo governo e pela Caixa e podem mudar.',
+    ],
+  },
 };

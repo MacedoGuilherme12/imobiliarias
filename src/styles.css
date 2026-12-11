@@ -853,3 +853,40 @@ a.regiao { text-decoration: none; color: inherit; }
 [data-layout='3'] .rodape .rodape__titulo { color: var(--acento); opacity: 1; }
 [data-layout='2'] .rodape .rodape__titulo { color: var(--texto); }
 [data-layout='2'] .busca__form .campo label { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
+
+/* página bônus: chamada na home */
+.imoveis__bonus { margin: 28px 0 0; text-align: center; }
+
+/* política de privacidade */
+.legal { max-width: 760px; padding-top: 24px; padding-bottom: 72px; }
+.legal h2 { font-size: 22px; margin: 32px 0 8px; }
+.legal p { line-height: 1.65; }
+.legal__data { color: var(--suave); font-size: 14px; }
+
+/* rodapé: privacidade e cookies */
+.rodape__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+.rodape__legal a { padding-block: 10px; }
+.rodape__cookies { font: inherit; color: inherit; background: none; border: 0; padding: 10px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* aviso de cookies (LGPD) */
+.cookies { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+.cookies__caixa {
+  width: 100%; max-width: 620px; padding: 18px 20px;
+  background: var(--superficie); color: var(--texto);
+  border: 1px solid var(--borda-card); border-radius: var(--raio-card);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22); font-size: 15px;
+}
+.cookies__titulo { margin: 0 0 4px; font-weight: 600; }
+.cookies__texto { margin: 0; line-height: 1.5; }
+.cookies__texto a { color: var(--marca-texto); text-underline-offset: 3px; }
+.cookies__opcoes { display: grid; gap: 4px; margin-top: 12px; }
+.cookies__opcoes label { display: flex; gap: 10px; align-items: center; min-height: 40px; }
+.cookies__opcoes input { width: 20px; height: 20px; accent-color: var(--marca-texto); }
+.cookies__opcoes small { color: var(--suave); }
+.cookies__acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.cookies__acoes .btn { width: 100%; min-height: 44px; }
+.cookies__acoes [data-cookies-acao='aceitar'] { grid-column: 1 / -1; }
+@media (min-width: 560px) {
+  .cookies__acoes { display: flex; justify-content: flex-end; }
+  .cookies__acoes .btn { width: auto; }
+}

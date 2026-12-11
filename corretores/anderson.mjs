@@ -67,4 +67,27 @@ export default {
     { nome: 'Sítios', slug: 'sitios', tipo: 'Sítio', cidade: '', linha: 'Alto padrão entre a mata e o rio',
       paragrafos: ['Sítios e chácaras de alto padrão na região de Palhoça e Santo Amaro da Imperatriz, com mata nativa, água e acesso asfaltado.'] },
   ],
+  // Valores iniciais do simulador (contrato, item 5). A SistemFlow atualiza a taxa aqui
+  // quando os bancos mudarem; o visitante ajusta tudo na página.
+  simulador: { entrada: 20, prazo: 30, juros: 11 },
+  // Rastreamento (contrato, item 10): IDs das contas do cliente. Também dá para usar as
+  // variáveis GTM_ID, GA4_ID e META_PIXEL_ID na Vercel. Vazio = nada é carregado.
+  rastreamento: { gtm: '', ga4: '', metaPixel: '' },
+  // Página bônus do contrato (item 4): alto padrão. Entram os imóveis marcados no
+  // painel como "Alto padrão" e, sem marcação, os de valorMinimo para cima.
+  bonus: {
+    slug: 'imoveis-alto-padrao',
+    campo: 'altoPadrao',
+    valorMinimo: 1500000,
+    rotuloPainel: 'Alto padrão (aparece na página de alto padrão)',
+    chamada: 'Ver imóveis de alto padrão',
+    menu: 'Alto padrão',
+    titulo: 'Imóveis de alto padrão em Palhoça e região',
+    h1: 'Imóveis de alto padrão em Palhoça e região',
+    nomeLocal: 'de alto padrão em Palhoça e região',
+    paragrafos: [
+      'Casas em condomínio, apartamentos com vista e propriedades com terreno amplo em Palhoça e nos bairros vizinhos.',
+      'Cuido de cada visita e da negociação com discrição. Se o imóvel que você procura ainda não está anunciado, me conte que eu busco para você.',
+    ],
+  },
 };

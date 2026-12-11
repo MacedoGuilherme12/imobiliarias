@@ -7,6 +7,10 @@ Um repositório, um site por corretor. Site estático gerado por `build.mjs` (No
 - Imóveis: com `BLOB_READ_WRITE_TOKEN` (Vercel Blob) a lista fica em `<corretor>/imoveis.json` e as fotos em `<corretor>/fotos/`. Sem o token, usa `data/<corretor>.json` e `fotos/`.
 - Painel: o corretor entra com a senha, cadastra/edita/pausa/marca como vendido e envia fotos pelo celular (o navegador reduz para 2000 px antes de enviar). Ao salvar, a API grava no Blob, guarda uma cópia em `<corretor>/backup/` e chama a Deploy Hook, que gera o site de novo (1 a 2 minutos).
 - SEO local: `/imoveis-em-palhoca/` e `/imoveis/<bairro>/` para cada região de `corretores/<id>.mjs` que tenha imóvel. Dados estruturados (RealEstateAgent, RealEstateListing, BreadcrumbList, ItemList), sitemap e robots.
+- Página bônus (`bonus` em `corretores/<id>.mjs`): Anderson em `/imoveis-alto-padrao/` (imóveis marcados como alto padrão no painel e, sem marcação, os de R$ 1,5 milhão para cima, ajustável em `valorMinimo`); Rafa em `/minha-casa-minha-vida/` (imóveis marcados no painel).
+- Simulador SAC e Price: valores iniciais (entrada, prazo e taxa de juros) em `simulador` no arquivo do corretor; é ali que a SistemFlow atualiza a taxa.
+- Privacidade (LGPD): `/politica-de-privacidade/` (modelo para o corretor revisar) e aviso de cookies com Aceitar, Recusar e Personalizar (necessários, estatística, marketing). O Consent Mode do Google começa negado; GTM, GA4 e Meta Pixel só carregam depois do aceite da categoria, e o link "Gerenciar cookies" no rodapé reabre a escolha. Sem nenhum ID configurado, o site final não mostra o aviso (no rascunho ele aparece sempre, para revisão).
+- Conversões: todo clique que abre o WhatsApp (botões, botão flutuante, simulador e formulário) envia `whatsapp_click` ao dataLayer (com `origem`), `generate_lead` ao GA4 e `Contact` ao Meta Pixel, se aceitos. Se o GA4 e o Pixel forem configurados dentro do GTM, deixe `GA4_ID` e `META_PIXEL_ID` vazios para não contar em dobro.
 
 ## Variáveis de ambiente (por projeto na Vercel)
 | Nome | Para quê |
@@ -18,6 +22,9 @@ Um repositório, um site por corretor. Site estático gerado por `build.mjs` (No
 | `PAINEL_SENHA` | senha do corretor no painel |
 | `PAINEL_SEGREDO` | texto aleatório com 32+ caracteres (assina o login) |
 | `DEPLOY_HOOK_URL` | Settings → Git → Deploy Hooks (branch de produção) |
+| `GTM_ID` | contêiner do Google Tag Manager do cliente, ex. `GTM-ABC1234` (opcional) |
+| `GA4_ID` | ID de medição do GA4 do cliente, ex. `G-ABC123DEF4` (opcional) |
+| `META_PIXEL_ID` | ID do Meta Pixel do cliente, só números (opcional) |
 
 ## Comandos
 - `npm install` e `npm run build` (`CORRETOR=rafa npm run build` para o outro site): gera `dist/`.

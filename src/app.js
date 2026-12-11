@@ -4,7 +4,116 @@
 
   const WHATSAPP = document.body.dataset.whats;
   const NOME = document.body.dataset.nome;
-  const abrirWhatsApp = (msg) => {
+
+  // ---------- cookies e rastreamento (LGPD) ----------
+  // O <head> já deixa o Consent Mode do Google como "negado". GTM, GA4 e Meta Pixel só
+  // carregam depois que o visitante aceita a categoria correspondente.
+
+  const R = window.RASTREIO || {};
+  const CHAVE = 'consentimento-cookies';
+  const carregados = {};
+  const lerEscolha = () => { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { return null; } };
+  const carregarScript = (src) => { const s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); };
+  const gtagOk = () => typeof window.gtag === 'function';
+
+  function apagarCookies(prefixos) {
+    const partes = location.hostname.split('.');
+    const dominios = [''];
+    for (let i = 0; i < partes.length - 1; i++) dominios.push('; domain=.' + partes.slice(i).join('.'));
+    document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => prefixos.some((p) => n.startsWith(p)))
+      .forEach((n) => dominios.forEach((d) => { document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`; }));
+  }
+
+  function aplicarEscolha(c) {
+    if (gtagOk()) {
+      window.gtag('consent', 'update', {
+        analytics_storage: c.estatistica ? 'granted' : 'denied',
+        ad_storage: c.marketing ? 'granted' : 'denied',
+        ad_user_data: c.marketing ? 'granted' : 'denied',
+        ad_personalization: c.marketing ? 'granted' : 'denied',
+      });
+    }
+    if ((c.estatistica || c.marketing) && R.gtm && !carregados.gtm) {
+      carregados.gtm = true;
+      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      carregarScript(`https://www.googletagmanager.com/gtm.js?id=${R.gtm}`);
+    }
+    if (c.estatistica && R.ga4 && !carregados.ga4 && gtagOk()) {
+      carregados.ga4 = true;
+      carregarScript(`https://www.googletagmanager.com/gtag/js?id=${R.ga4}`);
+      window.gtag('js', new Date());
+      window.gtag('config', R.ga4);
+    }
+    if (c.marketing && R.metaPixel && !carregados.pixel) {
+      carregados.pixel = true;
+      const fbq = window.fbq = function () { fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
+      if (!window._fbq) window._fbq = fbq;
+      fbq.push = fbq; fbq.loaded = true; fbq.version = '2.0'; fbq.queue = [];
+      carregarScript('https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', R.metaPixel);
+      fbq('track', 'PageView');
+    }
+  }
+
+  // Conversão: todo clique que abre o WhatsApp vira o evento whatsapp_click (GTM),
+  // generate_lead (GA4) e Contact (Meta Pixel), se o visitante tiver aceitado.
+  function registrarWhatsApp(origem) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: 'whatsapp_click', origem, pagina: location.pathname });
+    if (carregados.ga4 && gtagOk()) window.gtag('event', 'generate_lead', { method: 'WhatsApp', origem });
+    if (carregados.pixel && window.fbq) window.fbq('track', 'Contact', { content_name: origem });
+  }
+
+  const ORIGENS = [['.whats-flutuante', 'botao_flutuante'], ['.imovel__info', 'imovel'], ['.contato', 'contato'], ['.local__cta', 'pagina_local'], ['.rodape', 'rodape']];
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="https://wa.me/"]');
+    if (!a) return;
+    const achada = ORIGENS.find(([sel]) => a.closest(sel));
+    registrarWhatsApp(achada ? achada[1] : 'link');
+  });
+
+  const aviso = document.querySelector('[data-cookies]');
+  if (aviso) {
+    const opcoes = aviso.querySelector('[data-cookies-opcoes]');
+    const btnPersonalizar = aviso.querySelector('[data-cookies-acao="personalizar"]');
+    const marcar = (nome, valor) => { if (opcoes[nome]) opcoes[nome].checked = valor; };
+    const fechar = () => { aviso.hidden = true; opcoes.hidden = true; btnPersonalizar.textContent = 'Personalizar'; };
+    const abrir = () => {
+      const c = lerEscolha() || {};
+      marcar('estatistica', Boolean(c.estatistica)); marcar('marketing', Boolean(c.marketing));
+      aviso.hidden = false;
+      aviso.querySelector('[data-cookies-acao="aceitar"]').focus();
+    };
+    const salvar = (c) => {
+      const antes = lerEscolha();
+      const escolha = { estatistica: Boolean(c.estatistica), marketing: Boolean(c.marketing), data: new Date().toISOString() };
+      try { localStorage.setItem(CHAVE, JSON.stringify(escolha)); } catch (e) { /* navegador sem armazenamento */ }
+      fechar();
+      const retirou = antes && ((antes.estatistica && !escolha.estatistica) || (antes.marketing && !escolha.marketing));
+      if (retirou) {
+        // Retirou um consentimento: apaga os cookies das ferramentas e recarrega sem elas.
+        apagarCookies([...(!escolha.estatistica ? ['_ga', '_gid', '_gat'] : []), ...(!escolha.marketing ? ['_fbp', '_fbc', '_gcl'] : [])]);
+        location.reload();
+        return;
+      }
+      aplicarEscolha(escolha);
+    };
+    aviso.addEventListener('click', (e) => {
+      const botao = e.target.closest('[data-cookies-acao]');
+      if (!botao) return;
+      const acao = botao.dataset.cookiesAcao;
+      if (acao === 'aceitar') salvar({ estatistica: true, marketing: true });
+      else if (acao === 'recusar') salvar({});
+      else if (opcoes.hidden) { opcoes.hidden = false; btnPersonalizar.textContent = 'Salvar escolhas'; }
+      else salvar({ estatistica: opcoes.estatistica?.checked, marketing: opcoes.marketing?.checked });
+    });
+    document.querySelectorAll('[data-cookies-abrir]').forEach((b) => b.addEventListener('click', abrir));
+    const escolha = lerEscolha();
+    if (escolha) aplicarEscolha(escolha); else aviso.hidden = false;
+  }
+
+  const abrirWhatsApp = (msg, origem) => {
+    registrarWhatsApp(origem);
     const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
     const janela = window.open(url, '_blank', 'noopener');
     if (!janela) window.location.href = url;
@@ -135,7 +244,7 @@
 
     el('[data-sim-enviar]').addEventListener('click', () => {
       if (!numero(campoValor.value)) { campoValor.focus(); return; }
-      abrirWhatsApp(sim.mensagem());
+      abrirWhatsApp(sim.mensagem(), 'simulador');
     });
     atualizar();
   });
@@ -202,7 +311,7 @@
         contato.mensagem.value.trim() && `Mensagem: ${contato.mensagem.value.trim()}`,
         `Meu WhatsApp: ${contato.telefone.value.trim()}`,
       ].filter(Boolean).join('\n');
-      abrirWhatsApp(msg);
+      abrirWhatsApp(msg, 'formulario');
     });
   }
 })();
