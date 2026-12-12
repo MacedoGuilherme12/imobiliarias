@@ -240,7 +240,7 @@ function rodape() {
     </nav>
     <div class="rodape__col">
       <h2 class="rodape__titulo">Onde atendo</h2>
-      <ul><li><a href="${urlCidade()}">Imóveis em ${esc(CORRETOR.cidadeFoco.nome)}</a></li>${locais.map((r) => `<li><a href="${urlRegiao(r)}">${esc(r.nome)}</a></li>`).join('')}</ul>
+      <ul>${naCidade.length ? `<li><a href="${urlCidade()}">Imóveis em ${esc(CORRETOR.cidadeFoco.nome)}</a></li>` : ''}${locais.map((r) => `<li><a href="${urlRegiao(r)}">${esc(r.nome)}</a></li>`).join('')}</ul>
     </div>
     <div class="rodape__col">
       <h2 class="rodape__titulo">Contato</h2>
@@ -432,11 +432,11 @@ function heroModerno() {
           <a class="btn btn--primario" href="#imoveis">Ver imóveis</a>
           <a class="btn btn--linha" href="${wa(`Olá, ${PRIMEIRO}! Vim pelo seu site.`)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-whats"/></svg>WhatsApp</a>
         </div>
-        <ul class="hero2__numeros">
-          <li><strong>${imoveis.length}</strong><span>imóveis à venda</span></li>
-          <li><strong>${nBairros}</strong><span>${nBairros === 1 ? 'bairro' : 'bairros'}</span></li>
+        ${imoveis.length || temNota ? `<ul class="hero2__numeros">
+          ${imoveis.length ? `<li><strong>${imoveis.length}</strong><span>imóveis à venda</span></li>
+          <li><strong>${nBairros}</strong><span>${nBairros === 1 ? 'bairro' : 'bairros'}</span></li>` : ''}
           ${temNota ? `<li><strong>${CORRETOR.nota}</strong><span>nota no Google</span></li>` : ''}
-        </ul>
+        </ul>` : ''}
       </div>
       <div class="hero2__visual">
         ${img(HERO, { alt: CORRETOR.home.heroAlt, eager: true, cls: 'hero2__foto', sizes: '(min-width: 900px) 560px, 100vw' })}
@@ -500,7 +500,7 @@ ${topo()}
   ${v(2, heroModerno())}
   ${v(3, heroEditorial())}
 
-  <section class="busca" id="buscar" aria-labelledby="busca-titulo">
+  <section class="busca" id="buscar" aria-labelledby="busca-titulo"${imoveis.length ? '' : ' hidden'}>
     <div class="wrap">
       <h2 id="busca-titulo" class="busca__titulo">O que você procura?</h2>
       <form class="busca__form" data-busca>
@@ -550,6 +550,10 @@ ${topo()}
         ${imoveis.map((im) => card(im)).join('\n')}
       </div>
       ${BONUS.length ? `<p class="imoveis__bonus">${BONUS.map((b) => `<a class="btn btn--linha" href="${urlBonus(b)}">${esc(b.chamada || b.h1)}</a>`).join('')}</p>` : ''}
+      ${imoveis.length ? '' : `<div class="vazio">
+        <p>Estou cadastrando os imóveis aqui no site. Me conte o que você procura que eu te mando as opções no WhatsApp.</p>
+        <a class="btn btn--whats" href="${wa(`Olá, ${PRIMEIRO}! Vim pelo seu site e quero ver opções de imóveis.`)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-whats"/></svg>Falar no WhatsApp</a>
+      </div>`}
       <div class="vazio" data-vazio hidden>
         <p>Nenhum imóvel com esses filtros por aqui. Mude o bairro ou a faixa de valor, ou me conte o que você procura que eu busco para você.</p>
         <button type="button" class="btn btn--linha" data-limpar>Limpar filtros</button>

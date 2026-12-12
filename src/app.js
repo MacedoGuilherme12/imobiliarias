@@ -146,7 +146,8 @@
         if (ok) visiveis++;
       }
       conta.textContent = `${visiveis} ${visiveis === 1 ? 'imóvel' : 'imóveis'}`;
-      vazio.hidden = visiveis > 0;
+      vazio.hidden = visiveis > 0 || !cards.length;
+      conta.hidden = !cards.length;
       const filtrando = Boolean(tipo || bairro || form.valor.value);
       limpar.forEach((b) => { if (!vazio.contains(b)) b.hidden = !filtrando; });
       for (const r of regioes) {
