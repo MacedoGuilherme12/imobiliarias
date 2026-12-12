@@ -42,9 +42,9 @@
   }
 
   function mostrar(tela) {
-    $$('[data-tela]').forEach((s) => (s.hidden = s.dataset.tela !== tela));
+    $$('main [data-tela]').forEach((s) => (s.hidden = s.dataset.tela !== tela));
     $('[data-logado]').hidden = tela === 'login' || tela === 'carregando';
-    document.body.dataset.tela = tela;
+    document.body.dataset.painel = tela;
     window.scrollTo(0, 0);
   }
 
@@ -78,9 +78,15 @@
   // ---------- lista ----------
   async function carregar() {
     mostrar('carregando');
-    const d = await api('/api/imoveis');
-    estado.imoveis = d.imoveis; estado.etag = d.etag;
-    desenharLista(); mostrar('lista');
+    try {
+      const d = await api('/api/imoveis');
+      estado.imoveis = d.imoveis || []; estado.etag = d.etag;
+      desenharLista(); mostrar('lista');
+    } catch (err) {
+      // Nunca deixa o painel preso na tela de carregamento: volta ao login com o motivo.
+      mostrar('login');
+      throw err;
+    }
   }
 
   function desenharNumeros() {
@@ -440,5 +446,8 @@
   // ---------- início ----------
   $('[data-bonus-campos]').innerHTML = BONUS.map((b) => `<label class="chave"><input type="checkbox" name="bonus-${esc(b.campo)}"><span class="chave__trilho" aria-hidden="true"></span><span><strong>${esc(b.menu || b.rotulo)}</strong><small>${esc(b.rotulo)}</small><small class="chave__nota" data-bonus-dica="${esc(b.campo)}" hidden>Pelo valor, este imóvel já entra nesta página.</small></span></label>`).join('');
   $('#bairros').innerHTML = (window.BAIRROS || []).map((b) => `<option>${esc(b)}</option>`).join('');
-  fetch('/api/login').then((r) => r.json()).then((d) => (d.logado ? carregar() : mostrar('login'))).catch(() => mostrar('login'));
+  fetch('/api/login').then((r) => r.json()).then((d) => (d.logado ? carregar() : mostrar('login'))).catch((err) => {
+    mostrar('login');
+    if (err?.message) { const e = $('[data-erro-login]'); e.textContent = err.message; e.hidden = false; }
+  });
 })();
