@@ -14,7 +14,9 @@ const FOTOS = path.join(RAIZ, 'fotos');
 const LARGURAS = [480, 960, 1600];
 const HERO = CORRETOR.home.heroFoto;
 const FOTO_SOBRE = CORRETOR.sobre.foto;
-const DEPOIMENTOS = CORRETOR.depoimentos || [];
+// Nota e depoimentos do rascunho são ilustrativos: no site final só aparecem com reputacaoConfirmada: true.
+const REPUTACAO_OK = !INDEXAR || CORRETOR.reputacaoConfirmada === true;
+const DEPOIMENTOS = REPUTACAO_OK ? CORRETOR.depoimentos || [] : [];
 const NOME = CORRETOR.nome;
 const PRIMEIRO = CORRETOR.primeiroNome;
 
@@ -56,10 +58,11 @@ const naCidade = imoveis.filter((i) => i.cidade === CORRETOR.cidadeFoco.nome);
 
 // Página bônus do contrato (alto padrão no Anderson, Minha Casa, Minha Vida no Rafa):
 // entram os imóveis marcados no painel e, se o corretor tiver valorMinimo, os acima dele.
-const BONUS = CORRETOR.bonus || null;
-const noBonus = (i) => Boolean(i[BONUS.campo]) || Boolean(BONUS.valorMinimo && i.valor >= BONUS.valorMinimo);
-const listaBonus = BONUS ? imoveis.filter(noBonus) : [];
-const urlBonus = () => `/${BONUS.slug}/`;
+// Aceita uma página (objeto) ou várias (lista), cada uma separada, com o seu campo no painel.
+const BONUS = [].concat(CORRETOR.bonus || []);
+const noBonus = (b, i) => Boolean(i[b.campo]) || Boolean(b.valorMinimo && i.valor >= b.valorMinimo);
+const listaBonus = (b) => imoveis.filter((i) => noBonus(b, i));
+const urlBonus = (b) => `/${b.slug}/`;
 const URL_PRIVACIDADE = '/politica-de-privacidade/';
 
 // Rastreamento (GTM, GA4, Meta Pixel), só com consentimento. IDs das contas do cliente,
@@ -233,7 +236,7 @@ function rodape() {
     </div>
     <nav class="rodape__col" aria-label="Rodapé">
       <h2 class="rodape__titulo">Site</h2>
-      <ul><li><a href="${prefixo}#imoveis">Imóveis à venda</a></li><li><a href="${prefixo}#simular">Simular parcela</a></li><li><a href="${prefixo}#sobre">Sobre mim</a></li><li><a href="${prefixo}#contato">Contato</a></li>${BONUS ? `<li><a href="${urlBonus()}">${esc(BONUS.menu)}</a></li>` : ''}</ul>
+      <ul><li><a href="${prefixo}#imoveis">Imóveis à venda</a></li><li><a href="${prefixo}#simular">Simular parcela</a></li><li><a href="${prefixo}#sobre">Sobre mim</a></li><li><a href="${prefixo}#contato">Contato</a></li>${BONUS.map((b) => `<li><a href="${urlBonus(b)}">${esc(b.menu)}</a></li>`).join('')}</ul>
     </nav>
     <div class="rodape__col">
       <h2 class="rodape__titulo">Onde atendo</h2>
@@ -367,7 +370,7 @@ function avisoCookies() {
 // Fim de toda página: aviso de cookies e o script do site.
 const scriptTag = (js) => `${avisoCookies()}\n<script src="${js}" defer></script>`;
 
-const temNota = Boolean(CORRETOR.avaliacoes);
+const temNota = REPUTACAO_OK && Boolean(CORRETOR.avaliacoes);
 
 // ---------- dados estruturados (schema.org) ----------
 
@@ -546,7 +549,7 @@ ${topo()}
       <div class="grade-cards" data-lista>
         ${imoveis.map((im) => card(im)).join('\n')}
       </div>
-      ${BONUS ? `<p class="imoveis__bonus"><a class="btn btn--linha" href="${urlBonus()}">${esc(BONUS.chamada || BONUS.h1)}</a></p>` : ''}
+      ${BONUS.length ? `<p class="imoveis__bonus">${BONUS.map((b) => `<a class="btn btn--linha" href="${urlBonus(b)}">${esc(b.chamada || b.h1)}</a>`).join('')}</p>` : ''}
       <div class="vazio" data-vazio hidden>
         <p>Nenhum imóvel com esses filtros por aqui. Mude o bairro ou a faixa de valor, ou me conte o que você procura que eu busco para você.</p>
         <button type="button" class="btn btn--linha" data-limpar>Limpar filtros</button>
@@ -852,13 +855,14 @@ for (const r of regioesComImoveis) {
   paginasLocais.push(urlRegiao(r));
   await gravar(urlRegiao(r), paginaLista({ caminho: urlRegiao(r), titulo: h1, h1, paragrafos: r.paragrafos || [], lista: r.imoveis, nomeLocal: localRegiao(r), css, js, og }));
 }
-if (BONUS) {
-  const og = listaBonus[0] && metaFotos[listaBonus[0].fotos[0]] ? `/og/${listaBonus[0].slug}.jpg` : ogHome;
-  paginasLocais.push(urlBonus());
-  await gravar(urlBonus(), paginaLista({
-    caminho: urlBonus(), titulo: BONUS.titulo, h1: BONUS.h1, paragrafos: BONUS.paragrafos || [], lista: listaBonus, nomeLocal: BONUS.nomeLocal, css, js, og,
-    descricao: BONUS.descricao || `${BONUS.h1}. ${(BONUS.paragrafos || [])[0] || ''}`,
-    cta: listaBonus.length ? '' : `Os imóveis desta página estão sendo cadastrados. Me conte o que você procura que eu te mostro as opções.`,
+for (const b of BONUS) {
+  const lista = listaBonus(b);
+  const og = lista[0] && metaFotos[lista[0].fotos[0]] ? `/og/${lista[0].slug}.jpg` : ogHome;
+  paginasLocais.push(urlBonus(b));
+  await gravar(urlBonus(b), paginaLista({
+    caminho: urlBonus(b), titulo: b.titulo, h1: b.h1, paragrafos: b.paragrafos || [], lista, nomeLocal: b.nomeLocal, css, js, og,
+    descricao: b.descricao || `${b.h1}. ${(b.paragrafos || [])[0] || ''}`,
+    cta: lista.length ? '' : `Os imóveis desta página estão sendo cadastrados. Me conte o que você procura que eu te mostro as opções.`,
   }));
 }
 await gravar(URL_PRIVACIDADE, paginaPrivacidade({ css, js, og: ogHome }));
@@ -867,7 +871,7 @@ await gravar('/404.html', pagina404({ css, js, og: ogHome }));
 await mkdir(path.join(DIST, 'painel'), { recursive: true });
 for (const f of ['index.html', 'painel.css', 'painel.js']) {
   const conteudo = (await readFile(path.join(RAIZ, 'src/painel', f), 'utf8')).replaceAll('{{NOME}}', esc(NOME)).replaceAll('{{BAIRROS}}', JSON.stringify((CORRETOR.regioes || []).filter((r) => !r.tipo).map((r) => r.nome)))
-    .replaceAll('{{BONUS}}', JSON.stringify(BONUS ? { campo: BONUS.campo, rotulo: BONUS.rotuloPainel } : null).replace(/</g, '\\u003c'));
+    .replaceAll('{{BONUS}}', JSON.stringify(BONUS.map((b) => ({ campo: b.campo, rotulo: b.rotuloPainel }))).replace(/</g, '\\u003c'));
   await writeFile(path.join(DIST, 'painel', f), conteudo);
 }
 await copyFile(path.join(RAIZ, 'src/favicon.svg'), path.join(DIST, 'favicon.svg'));

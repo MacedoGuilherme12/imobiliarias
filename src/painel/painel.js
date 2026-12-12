@@ -8,7 +8,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   // Página bônus do corretor (alto padrão ou Minha Casa, Minha Vida): campo extra no formulário.
-  const BONUS = window.BONUS || null;
+  const BONUS = [].concat(window.BONUS || []);
   let estado = { imoveis: [], etag: null, aba: 'ativo', editando: -1, fotos: [] };
 
   // ---------- util ----------
@@ -81,7 +81,7 @@
     form.valor.value = im.valor ? moeda.format(im.valor) : '';
     form.querySelector(`[name=status][value="${im.status || 'ativo'}"]`).checked = true;
     form.destaque.checked = Boolean(im.destaque);
-    if (BONUS) form.bonus.checked = Boolean(im[BONUS.campo]);
+    BONUS.forEach((b) => { const c = form.querySelector(`[name="bonus-${b.campo}"]`); if (c) c.checked = Boolean(im[b.campo]); });
     estado.fotos = [...(im.fotos || [])];
     desenharFotos();
     $('[data-titulo-editor]').textContent = i >= 0 ? 'Editar imóvel' : 'Novo imóvel';
@@ -153,7 +153,7 @@
     im.valor = numero(form.valor.value);
     im.status = form.querySelector('[name=status]:checked').value;
     im.destaque = form.destaque.checked;
-    if (BONUS) im[BONUS.campo] = form.bonus.checked;
+    BONUS.forEach((b) => { const c = form.querySelector(`[name="bonus-${b.campo}"]`); if (c) im[b.campo] = c.checked; });
     im.fotos = [...estado.fotos];
     const lista = [...estado.imoveis];
     if (estado.editando >= 0) lista[estado.editando] = im; else lista.unshift(im);
@@ -173,7 +173,7 @@
   });
 
   // ---------- início ----------
-  if (BONUS) { $('[data-bonus-rotulo]').textContent = BONUS.rotulo; $('[data-bonus-campo]').hidden = false; }
+  $('[data-bonus-campos]').innerHTML = BONUS.map((b) => `<label class="check"><input type="checkbox" name="bonus-${esc(b.campo)}"> <span>${esc(b.rotulo)}</span></label>`).join('');
   $('#bairros').innerHTML = (window.BAIRROS || []).map((b) => `<option>${esc(b)}</option>`).join('');
   fetch('/api/login').then((r) => r.json()).then((d) => (d.logado ? carregar() : mostrar('login'))).catch(() => mostrar('login'));
 })();

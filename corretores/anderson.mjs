@@ -22,6 +22,8 @@ export default {
   uf: 'SC',
   cep: '',
   mapa: 'https://www.google.com/maps/search/?api=1&query=Av.+Hilza+Terezinha+Pagani,+222,+Palho%C3%A7a+SC',
+  // Ilustrativos: trocar pelos dados reais do Google e marcar reputacaoConfirmada: true.
+  reputacaoConfirmada: false,
   nota: '5,0',
   avaliacoes: 50,
   depoimentos: [
@@ -33,7 +35,7 @@ export default {
     titulo: 'Anderson Zanelatto, corretor de imóveis em Palhoça',
     descricao: 'Imóveis em Palhoça: apartamentos no Pagani e na Pedra Branca, casas em condomínio e sítios de alto padrão. Fale direto com o corretor no WhatsApp.',
     h1: 'Seu próximo endereço em Palhoça, entre o Pagani e a serra.',
-    intro: 'Sou o Anderson, corretor em Palhoça. Trabalho com apartamentos na planta e prontos no Pagani e na Pedra Branca, casas em condomínio em Santo Amaro e sítios de alto padrão.',
+    intro: 'Sou o Anderson, corretor em Palhoça. Trabalho com apartamentos na planta e prontos no Pagani e na Pedra Branca, casas em condomínio em Santo Amaro, sítios de alto padrão e imóveis pelo Minha Casa, Minha Vida.',
     heroFoto: 'casa-piscina.jpg',
     heroAlt: 'Casa com piscina e vista para o céu do fim de tarde',
   },
@@ -75,7 +77,7 @@ export default {
   rastreamento: { gtm: '', ga4: '', metaPixel: '' },
   // Página bônus do contrato (item 4): alto padrão. Entram os imóveis marcados no
   // painel como "Alto padrão" e, sem marcação, os de valorMinimo para cima.
-  bonus: {
+  bonus: [{
     slug: 'imoveis-alto-padrao',
     campo: 'altoPadrao',
     valorMinimo: 1500000,
@@ -89,5 +91,18 @@ export default {
       'Casas em condomínio, apartamentos com vista e propriedades com terreno amplo em Palhoça e nos bairros vizinhos.',
       'Cuido de cada visita e da negociação com discrição. Se o imóvel que você procura ainda não está anunciado, me conte que eu busco para você.',
     ],
-  },
+  }, {
+    slug: 'minha-casa-minha-vida',
+    campo: 'mcmv',
+    rotuloPainel: 'Minha Casa, Minha Vida (aparece na página do programa)',
+    chamada: 'Ver imóveis do Minha Casa, Minha Vida',
+    menu: 'Minha Casa, Minha Vida',
+    titulo: 'Minha Casa, Minha Vida em Palhoça e região',
+    h1: 'Minha Casa, Minha Vida em Palhoça e região',
+    nomeLocal: 'pelo Minha Casa, Minha Vida em Palhoça e região',
+    paragrafos: [
+      'O Minha Casa, Minha Vida é o programa do governo federal que ajuda famílias a comprar o primeiro imóvel com juros menores e, conforme a renda, com subsídio.',
+      'Eu te ajudo a ver em qual faixa você se encaixa, simular a parcela e reunir a documentação para o banco. As faixas de renda e as condições são definidas pelo governo e pela Caixa e podem mudar.',
+    ],
+  }],
 };
