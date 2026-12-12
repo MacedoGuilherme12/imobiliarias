@@ -183,6 +183,7 @@ function head({ titulo, descricao, caminho, ogImagem, ogAlt, css, jsonld = null 
 <html lang="pt-BR" data-layout="${LAYOUT}">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add('js')</script>
 ${MOSTRAR_COOKIES ? `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});window.RASTREIO=${JSON.stringify(RASTREIO)};</script>\n` : ''}${INDEXAR ? '' : `<script>try{var l=new URLSearchParams(location.search).get('layout')||localStorage.getItem('layout');if(/^[123]$/.test(l)){document.documentElement.dataset.layout=l;localStorage.setItem('layout',l)}}catch(e){}</script>`}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titulo)}</title>
@@ -217,10 +218,11 @@ function topo({ prefixo = '' } = {}) {
   <div class="wrap topo__inner">
     <a class="marca" href="/">${simbolo()}<span class="marca__textos"><span class="marca__nome">${esc(NOME)}</span><span class="marca__creci"><span class="so-largo">Corretor de imóveis, </span>${CORRETOR.creci}</span></span></a>
     <nav class="topo__nav" aria-label="Principal">
-      <a class="topo__link" href="${prefixo}#imoveis">Imóveis</a><a class="topo__link" href="${prefixo}#simular">Simular</a><a class="topo__link" href="${prefixo}#sobre">Sobre</a>
+      <a class="topo__link" href="${prefixo}#imoveis">Imóveis</a>${BONUS.map((b) => `<a class="topo__link topo__link--bonus" href="${urlBonus(b)}">${esc(b.menu)}</a>`).join('')}<a class="topo__link topo__link--extra" href="${prefixo}#simular">Simular</a><a class="topo__link topo__link--extra" href="${prefixo}#sobre">Sobre</a>
       <a class="topo__link topo__link--destaque" href="${prefixo}#contato">Fale comigo</a>
     </nav>
   </div>
+  ${BONUS.length ? `<nav class="wrap topo__atalhos" aria-label="Seleções">${BONUS.map((b) => `<a href="${urlBonus(b)}">${esc(b.menu)}<span aria-hidden="true">→</span></a>`).join('')}</nav>` : ''}
 </header>`;
 }
 
@@ -240,7 +242,7 @@ function rodape() {
     </nav>
     <div class="rodape__col">
       <h2 class="rodape__titulo">Onde atendo</h2>
-      <ul><li><a href="${urlCidade()}">Imóveis em ${esc(CORRETOR.cidadeFoco.nome)}</a></li>${locais.map((r) => `<li><a href="${urlRegiao(r)}">${esc(r.nome)}</a></li>`).join('')}</ul>
+      <ul>${naCidade.length ? `<li><a href="${urlCidade()}">Imóveis em ${esc(CORRETOR.cidadeFoco.nome)}</a></li>` : ''}${locais.map((r) => `<li><a href="${urlRegiao(r)}">${esc(r.nome)}</a></li>`).join('')}</ul>
     </div>
     <div class="rodape__col">
       <h2 class="rodape__titulo">Contato</h2>
@@ -271,11 +273,12 @@ function specs(im, completo = false) {
 }
 
 function card(im, { eager = false } = {}) {
-  return `<article class="card" data-tipo="${esc(im.tipo)}" data-bairro="${esc(im.bairro)}" data-valor="${im.valor}">
+  return `<article class="card" data-revelar data-tipo="${esc(im.tipo)}" data-bairro="${esc(im.bairro)}" data-valor="${im.valor}">
   <a class="card__link" href="${urlImovel(im)}">
     <div class="card__foto">
       ${img(im.fotos[0], { alt: im.titulo, sizes: '(min-width: 1080px) 340px, (min-width: 680px) 50vw, 100vw', eager })}
-      <span class="tag">${esc(im.selo)}</span>
+      ${im.selo ? `<span class="tag">${esc(im.selo)}</span>` : ''}
+      ${im.destaque ? '<span class="card__destaque"><svg aria-hidden="true"><use href="#i-estrela"/></svg>Destaque</span>' : ''}
     </div>
     <div class="card__corpo">
       <p class="card__local"><svg aria-hidden="true"><use href="#i-pin"/></svg>${esc(im.bairro)}, ${esc(im.cidade)}</p>
@@ -432,11 +435,11 @@ function heroModerno() {
           <a class="btn btn--primario" href="#imoveis">Ver imóveis</a>
           <a class="btn btn--linha" href="${wa(`Olá, ${PRIMEIRO}! Vim pelo seu site.`)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-whats"/></svg>WhatsApp</a>
         </div>
-        <ul class="hero2__numeros">
-          <li><strong>${imoveis.length}</strong><span>imóveis à venda</span></li>
-          <li><strong>${nBairros}</strong><span>${nBairros === 1 ? 'bairro' : 'bairros'}</span></li>
+        ${imoveis.length || temNota ? `<ul class="hero2__numeros">
+          ${imoveis.length ? `<li><strong>${imoveis.length}</strong><span>imóveis à venda</span></li>
+          <li><strong>${nBairros}</strong><span>${nBairros === 1 ? 'bairro' : 'bairros'}</span></li>` : ''}
           ${temNota ? `<li><strong>${CORRETOR.nota}</strong><span>nota no Google</span></li>` : ''}
-        </ul>
+        </ul>` : ''}
       </div>
       <div class="hero2__visual">
         ${img(HERO, { alt: CORRETOR.home.heroAlt, eager: true, cls: 'hero2__foto', sizes: '(min-width: 900px) 560px, 100vw' })}
@@ -470,6 +473,38 @@ function heroEditorial() {
 
 // ---------- páginas ----------
 
+// Vitrine: as páginas de seleção (alto padrão, Minha Casa, Minha Vida) logo abaixo da abertura,
+// com a foto do primeiro imóvel da seleção, quantos são e o menor valor.
+function vitrine() {
+  if (!BONUS.length) return '';
+  const itens = BONUS.map((b) => {
+    const lista = listaBonus(b);
+    const capa = lista.find((i) => metaFotos[i.fotos?.[0]])?.fotos[0] || HERO;
+    const menor = lista.length ? Math.min(...lista.map((i) => i.valor || Infinity)) : 0;
+    const meta = lista.length
+      ? `<span class="vitrine__meta"><strong>${plural(lista.length, 'imóvel', 'imóveis')}</strong>${Number.isFinite(menor) && menor > 0 ? `<span>a partir de ${brl(menor)}</span>` : ''}</span>`
+      : '<span class="vitrine__meta"><strong>Novidades em breve</strong><span>me conte o que você procura</span></span>';
+    return `<a class="vitrine__item" href="${urlBonus(b)}" data-revelar>
+        ${img(capa, { alt: '', cls: 'vitrine__foto', sizes: BONUS.length > 1 ? '(min-width: 900px) 560px, 100vw' : '(min-width: 1120px) 1120px, 100vw' })}
+        <span class="vitrine__corpo">
+          <span class="vitrine__rotulo">${esc(b.menu)}</span>
+          <h3 class="vitrine__titulo">${esc(b.h1)}</h3>
+          ${b.paragrafos?.[0] ? `<span class="vitrine__texto">${esc(b.paragrafos[0])}</span>` : ''}
+          ${meta}
+          <span class="vitrine__cta">${esc(b.chamada || 'Ver a seleção')}<svg aria-hidden="true"><use href="#i-proximo"/></svg></span>
+        </span>
+      </a>`;
+  });
+  return `<section class="vitrine" aria-labelledby="vitrine-titulo">
+    <div class="wrap">
+      <h2 id="vitrine-titulo" class="vitrine__cabeca" data-revelar>${BONUS.length > 1 ? 'Seleções especiais' : 'Seleção especial'}</h2>
+      <div class="vitrine__grade vitrine__grade--${BONUS.length > 1 ? 'dupla' : 'unica'}">
+      ${itens.join('\n      ')}
+      </div>
+    </div>
+  </section>`;
+}
+
 function paginaHome({ css, js, og }) {
   const tipos = [...new Set(imoveis.map((i) => i.tipo))];
   const bairros = [...new Set(imoveis.map((i) => i.bairro))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -499,8 +534,9 @@ ${topo()}
   </section>`)}
   ${v(2, heroModerno())}
   ${v(3, heroEditorial())}
+  ${vitrine()}
 
-  <section class="busca" id="buscar" aria-labelledby="busca-titulo">
+  <section class="busca" id="buscar" aria-labelledby="busca-titulo"${imoveis.length ? '' : ' hidden'}>
     <div class="wrap">
       <h2 id="busca-titulo" class="busca__titulo">O que você procura?</h2>
       <form class="busca__form" data-busca>
@@ -541,7 +577,7 @@ ${topo()}
 
   <section class="imoveis" id="imoveis" aria-labelledby="imoveis-titulo">
     <div class="wrap">
-      <div class="imoveis__cabeca">
+      <div class="imoveis__cabeca" data-revelar>
         <h2 id="imoveis-titulo">Imóveis</h2>
         <p class="imoveis__conta" data-conta aria-live="polite">${plural(imoveis.length, 'imóvel', 'imóveis')}</p>
         <button type="button" class="btn btn--linha" data-limpar hidden>Limpar filtros</button>
@@ -549,7 +585,11 @@ ${topo()}
       <div class="grade-cards" data-lista>
         ${imoveis.map((im) => card(im)).join('\n')}
       </div>
-      ${BONUS.length ? `<p class="imoveis__bonus">${BONUS.map((b) => `<a class="btn btn--linha" href="${urlBonus(b)}">${esc(b.chamada || b.h1)}</a>`).join('')}</p>` : ''}
+      ${BONUS.length && imoveis.length ? `<p class="imoveis__bonus">Veja também: ${BONUS.map((b) => `<a href="${urlBonus(b)}">${esc(b.menu)}</a>`).join(' <span aria-hidden="true">·</span> ')}</p>` : ''}
+      ${imoveis.length ? '' : `<div class="vazio">
+        <p>Estou cadastrando os imóveis aqui no site. Me conte o que você procura que eu te mando as opções no WhatsApp.</p>
+        <a class="btn btn--whats" href="${wa(`Olá, ${PRIMEIRO}! Vim pelo seu site e quero ver opções de imóveis.`)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-whats"/></svg>Falar no WhatsApp</a>
+      </div>`}
       <div class="vazio" data-vazio hidden>
         <p>Nenhum imóvel com esses filtros por aqui. Mude o bairro ou a faixa de valor, ou me conte o que você procura que eu busco para você.</p>
         <button type="button" class="btn btn--linha" data-limpar>Limpar filtros</button>
@@ -561,8 +601,8 @@ ${topo()}
 
   <section class="sobre" id="sobre" aria-labelledby="sobre-titulo">
     <div class="wrap sobre__grid">
-      <div class="sobre__foto">${img(FOTO_SOBRE, { alt: CORRETOR.sobre.alt, sizes: '(min-width: 900px) 420px, 100vw' })}</div>
-      <div class="sobre__texto">
+      <div class="sobre__foto" data-revelar>${img(FOTO_SOBRE, { alt: CORRETOR.sobre.alt, sizes: '(min-width: 900px) 420px, 100vw' })}</div>
+      <div class="sobre__texto" data-revelar>
         <h2 id="sobre-titulo">${esc(CORRETOR.sobre.titulo)}</h2>
         ${CORRETOR.sobre.paragrafos.map((t) => `<p>${esc(t)}</p>`).join('\n        ')}
       </div>
@@ -571,7 +611,7 @@ ${topo()}
   </section>
 
   <section class="contato" id="contato" aria-labelledby="contato-titulo">
-    <div class="wrap contato__grid">
+    <div class="wrap contato__grid" data-revelar>
       <div class="contato__info">
         <h2 id="contato-titulo">Vamos conversar</h2>
         <p>Conte o que você procura. A mensagem chega direto no meu WhatsApp e eu respondo no mesmo dia.</p>
@@ -695,7 +735,7 @@ ${scriptTag(js)}
 }
 
 // Página de SEO local: a cidade foco (Palhoça) ou um bairro/região.
-function paginaLista({ caminho, titulo, h1, paragrafos, lista, nomeLocal, css, js, og, descricao: desc = '', cta = '' }) {
+function paginaLista({ caminho, titulo, h1, paragrafos, lista, nomeLocal, css, js, og, descricao: desc = '', cta = '', rotulo = '' }) {
   const outras = regioesComImoveis.filter((r) => urlRegiao(r) !== caminho);
   const msg = `Olá, ${PRIMEIRO}! Vi os imóveis ${nomeLocal} no seu site e quero conversar.`;
   const descricao = (desc || `${plural(lista.length, 'imóvel', 'imóveis')} à venda ${nomeLocal}. ${paragrafos[0] || ''}`).slice(0, 160);
@@ -719,6 +759,7 @@ ${topo({ prefixo: '/' })}
   <section class="imoveis local" aria-labelledby="local-titulo">
     <div class="wrap">
       <nav class="migalhas" aria-label="Você está em"><a href="/">Início</a> <span aria-hidden="true">/</span> <span>${esc(h1)}</span></nav>
+      ${rotulo ? `<p class="local__rotulo">${esc(rotulo)}</p>` : ''}
       <h1 id="local-titulo" class="local__titulo">${esc(h1)}</h1>
       <div class="local__texto">${paragrafos.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
       ${lista.length ? `<p class="imoveis__conta">${plural(lista.length, 'imóvel', 'imóveis')}</p>
@@ -860,7 +901,7 @@ for (const b of BONUS) {
   const og = lista[0] && metaFotos[lista[0].fotos[0]] ? `/og/${lista[0].slug}.jpg` : ogHome;
   paginasLocais.push(urlBonus(b));
   await gravar(urlBonus(b), paginaLista({
-    caminho: urlBonus(b), titulo: b.titulo, h1: b.h1, paragrafos: b.paragrafos || [], lista, nomeLocal: b.nomeLocal, css, js, og,
+    caminho: urlBonus(b), titulo: b.titulo, h1: b.h1, paragrafos: b.paragrafos || [], lista, nomeLocal: b.nomeLocal, css, js, og, rotulo: 'Seleção especial',
     descricao: b.descricao || `${b.h1}. ${(b.paragrafos || [])[0] || ''}`,
     cta: lista.length ? '' : `Os imóveis desta página estão sendo cadastrados. Me conte o que você procura que eu te mostro as opções.`,
   }));
@@ -871,7 +912,7 @@ await gravar('/404.html', pagina404({ css, js, og: ogHome }));
 await mkdir(path.join(DIST, 'painel'), { recursive: true });
 for (const f of ['index.html', 'painel.css', 'painel.js']) {
   const conteudo = (await readFile(path.join(RAIZ, 'src/painel', f), 'utf8')).replaceAll('{{NOME}}', esc(NOME)).replaceAll('{{BAIRROS}}', JSON.stringify((CORRETOR.regioes || []).filter((r) => !r.tipo).map((r) => r.nome)))
-    .replaceAll('{{BONUS}}', JSON.stringify(BONUS.map((b) => ({ campo: b.campo, rotulo: b.rotuloPainel }))).replace(/</g, '\\u003c'));
+    .replaceAll('{{BONUS}}', JSON.stringify(BONUS.map((b) => ({ campo: b.campo, rotulo: b.rotuloPainel, menu: b.menu, url: urlBonus(b), valorMinimo: b.valorMinimo || 0 }))).replace(/</g, '\\u003c'));
   await writeFile(path.join(DIST, 'painel', f), conteudo);
 }
 await copyFile(path.join(RAIZ, 'src/favicon.svg'), path.join(DIST, 'favicon.svg'));

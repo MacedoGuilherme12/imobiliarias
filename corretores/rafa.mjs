@@ -26,6 +26,8 @@ export default {
   nota: '',
   avaliacoes: 0,
   depoimentos: [],
+  // Nota e depoimentos só aparecem no site final com reputacaoConfirmada: true.
+  reputacaoConfirmada: false,
   home: {
     titulo: 'Rafael Barros, corretor de imóveis em Palhoça',
     descricao: 'Imóveis à venda em Palhoça e região. Fale direto com o corretor no WhatsApp.',
@@ -57,9 +59,22 @@ export default {
   // Rastreamento (contrato, item 10): IDs das contas do cliente. Também dá para usar as
   // variáveis GTM_ID, GA4_ID e META_PIXEL_ID na Vercel. Vazio = nada é carregado.
   rastreamento: { gtm: '', ga4: '', metaPixel: '' },
-  // Página bônus do contrato (item 4): Minha Casa, Minha Vida. Entram os imóveis
-  // marcados no painel como "Minha Casa, Minha Vida".
-  bonus: {
+  // Páginas bônus: alto padrão e Minha Casa, Minha Vida, cada uma com sua marcação no painel.
+  bonus: [{
+    slug: 'imoveis-alto-padrao',
+    campo: 'altoPadrao',
+    valorMinimo: 1500000,
+    rotuloPainel: 'Alto padrão (aparece na página de alto padrão)',
+    chamada: 'Ver imóveis de alto padrão',
+    menu: 'Alto padrão',
+    titulo: 'Imóveis de alto padrão em Palhoça e região',
+    h1: 'Imóveis de alto padrão em Palhoça e região',
+    nomeLocal: 'de alto padrão em Palhoça e região',
+    paragrafos: [
+      'Casas em condomínio, apartamentos com vista e propriedades com terreno amplo em Palhoça e nos bairros vizinhos.',
+      'Cuido de cada visita e da negociação com discrição. Se o imóvel que você procura ainda não está anunciado, me conte que eu busco para você.',
+    ],
+  }, {
     slug: 'minha-casa-minha-vida',
     campo: 'mcmv',
     rotuloPainel: 'Minha Casa, Minha Vida (aparece na página do programa)',
@@ -67,10 +82,10 @@ export default {
     menu: 'Minha Casa, Minha Vida',
     titulo: 'Minha Casa, Minha Vida em Palhoça e região',
     h1: 'Minha Casa, Minha Vida em Palhoça e região',
-    nomeLocal: 'do Minha Casa, Minha Vida em Palhoça e região',
+    nomeLocal: 'pelo Minha Casa, Minha Vida em Palhoça e região',
     paragrafos: [
       'O Minha Casa, Minha Vida é o programa do governo federal que ajuda famílias a comprar o primeiro imóvel com juros menores e, conforme a renda, com subsídio.',
       'Eu te ajudo a ver em qual faixa você se encaixa, simular a parcela e reunir a documentação para o banco. As faixas de renda e as condições são definidas pelo governo e pela Caixa e podem mudar.',
     ],
-  },
+  }],
 };
