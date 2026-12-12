@@ -202,7 +202,9 @@ ${INDEXAR ? '' : '<meta name="robots" content="noindex">\n'}<link rel="canonical
 <meta property="og:image:alt" content="${esc(ogAlt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${CORRETOR.cores?.serra || '#1F3B34'}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${ATIVOS.map((n) => FONTES[n]).join('&')}&display=swap">
@@ -915,7 +917,8 @@ for (const f of ['index.html', 'painel.css', 'painel.js']) {
     .replaceAll('{{BONUS}}', JSON.stringify(BONUS.map((b) => ({ campo: b.campo, rotulo: b.rotuloPainel, menu: b.menu, url: urlBonus(b), valorMinimo: b.valorMinimo || 0 }))).replace(/</g, '\\u003c'));
   await writeFile(path.join(DIST, 'painel', f), conteudo);
 }
-await copyFile(path.join(RAIZ, 'src/favicon.svg'), path.join(DIST, 'favicon.svg'));
+// ícone da aba: cada corretor tem o seu, gerado da própria marca (src/favicon/<id>)
+for (const f of ['favicon.ico', 'icone-192.png', 'icone-512.png', 'apple-touch-icon.png']) await copyFile(path.join(RAIZ, 'src/favicon', CORRETOR.id, f), path.join(DIST, f));
 if (LOGO) {
   await mkdir(path.join(DIST, 'marca'), { recursive: true });
   for (const t of Object.values(LOGO)) for (const v of ['clara', 'escura']) await copyFile(path.join(RAIZ, 'src/marca', `${t}-${v}.png`), path.join(DIST, 'marca', `${t}-${v}.png`));
