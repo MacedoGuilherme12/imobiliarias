@@ -315,4 +315,23 @@
       abrirWhatsApp(msg, 'formulario');
     });
   }
+  // ---------- movimento ----------
+  // Blocos marcados com data-revelar entram suavemente ao chegar na tela; os cards de
+  // uma mesma grade entram em sequência. Sem IntersectionObserver, tudo aparece direto.
+  const revelar = [...document.querySelectorAll('[data-revelar]')];
+  document.querySelectorAll('.grade-cards, .vitrine__grade').forEach((g) => {
+    [...g.querySelectorAll(':scope > [data-revelar]')].forEach((el, i) => el.style.setProperty('--i', String(i % 3)));
+  });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entradas) => {
+      for (const e of entradas) if (e.isIntersecting) { e.target.classList.add('revelado'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    revelar.forEach((el) => io.observe(el));
+  } else revelar.forEach((el) => el.classList.add('revelado'));
+
+  const topo = document.querySelector('.topo');
+  if (topo) {
+    const marcar = () => topo.classList.toggle('topo--rolou', window.scrollY > 8);
+    window.addEventListener('scroll', marcar, { passive: true }); marcar();
+  }
 })();
