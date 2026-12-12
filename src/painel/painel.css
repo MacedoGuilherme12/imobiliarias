@@ -193,3 +193,32 @@ textarea{resize:vertical}
 @keyframes salvo{0%,30%{box-shadow:0 0 0 3px var(--cobre-claro)}100%{box-shadow:0 0 0 0 rgba(227,168,105,0)}}
 @keyframes aviso{from{opacity:0;transform:translate(-50%,12px)}}
 @keyframes brilho{to{background-position:-200% 0}}
+
+/* celular */
+.barra__in{padding-top:calc(12px + env(safe-area-inset-top))}
+.barra__marca{min-width:0}
+.barra__nome,.barra__sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra__acoes{flex:none}
+.aviso{bottom:calc(20px + env(safe-area-inset-bottom))}
+@media(max-width:520px){
+  .pag{padding:18px 14px 120px}
+  .login{margin:20px auto;padding:22px}
+  .topo-lista>div{flex:1 1 100%}
+  .topo-lista>[data-novo]{flex:1 1 100%}
+  .numeros{margin-inline:-14px;padding-inline:14px}
+  .caixa{padding:16px 14px}
+  .item__abrir{grid-template-columns:80px minmax(0,1fr);gap:12px}
+  .item__foto{width:80px;height:66px}
+  .item__acoes .situacao{max-width:none}
+  .acoes{gap:8px}
+  .acoes .btn{flex:1 1 auto;padding:0 14px}
+  .acoes .btn--pri{flex:1 1 100%}
+  .aviso{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .barra__lnk{padding:0 10px;font-size:.86rem}
+  .barra__lnk span{display:none}
+  .grade{grid-template-columns:minmax(0,1fr)}
+  .grade .campo{grid-column:auto!important}
+  .previa__card{grid-template-columns:96px minmax(0,1fr)}
+}

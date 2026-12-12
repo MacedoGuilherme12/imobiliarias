@@ -1053,3 +1053,55 @@ a.regiao { text-decoration: none; color: inherit; }
 @media print { .js [data-revelar] { opacity: 1; transform: none; } }
 /* com as seleções no menu, Simular e Sobre só aparecem em telas largas */
 @media (max-width: 1099px) { .topo__nav:has(.topo__link--bonus) .topo__link--extra { display: none; } }
+
+/* =====================================================================
+   Ajustes de celular: topo enxuto ao rolar, listas que rolam de lado
+   com borda suave, rodapé em duas colunas e telas pequenas (até 380px).
+   ===================================================================== */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: clip; -webkit-tap-highlight-color: rgba(0, 0, 0, 0.06); }
+img, video { max-width: 100%; }
+
+/* atalhos do topo somem ao rolar, sem empurrar a página */
+.topo__atalhos { transition: opacity 0.25s, transform 0.25s, visibility 0.25s; }
+.topo--rolou .topo__atalhos { opacity: 0; visibility: hidden; transform: translateY(-6px); pointer-events: none; }
+[data-layout='2'] .topo { padding-top: calc(10px + env(safe-area-inset-top)); }
+
+/* listas que rolam de lado mostram que há mais */
+@media (max-width: 899px) {
+  [data-layout='2'] .regioes__lista, .topo__atalhos {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+            mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  }
+  [data-layout='2'] .regioes__lista li, .topo__atalhos a { scroll-snap-align: start; }
+  [data-layout='2'] .regioes__lista { padding-right: 28px; }
+}
+
+/* rodapé: duas colunas de links no celular */
+@media (min-width: 360px) and (max-width: 759px) {
+  .rodape__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+  .rodape__marca, .rodape__inner > .rodape__col:last-child { grid-column: 1 / -1; }
+}
+
+/* em destaque no celular */
+@media (max-width: 599px) {
+  .emdest__cabeca { flex-wrap: wrap; row-gap: 6px; }
+  .emdest__item--principal { min-height: min(440px, 118vw); }
+  .emdest__corpo { padding: 18px 18px 20px; }
+  .emdest__cta { justify-self: stretch; justify-content: center; }
+}
+
+/* telas pequenas */
+@media (max-width: 380px) {
+  :root { --gutter: 16px; }
+  .hero2 h1, [data-layout='2'] .hero2 h1 { font-size: 2.15rem; }
+  .hero2__acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero2__acoes .btn { width: 100%; padding-inline: 12px; }
+  .emdest__specs { font-size: 14px; }
+  .sim__lista { gap: 12px; }
+  .sim__lista dd { font-size: 16px; }
+  .topo__atalhos a { padding: 0 12px; font-size: 13.5px; }
+  [data-layout='2'] .topo__inner { padding-left: 12px; }
+  .topo__link--destaque { padding: 0 14px; }
+}
