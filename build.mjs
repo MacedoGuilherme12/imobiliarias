@@ -275,7 +275,7 @@ function specs(im, completo = false) {
 }
 
 function card(im, { eager = false } = {}) {
-  return `<article class="card" data-revelar data-tipo="${esc(im.tipo)}" data-bairro="${esc(im.bairro)}" data-valor="${im.valor}">
+  return `<article class="card${im.destaque ? ' card--destaque' : ''}" data-revelar data-tipo="${esc(im.tipo)}" data-bairro="${esc(im.bairro)}" data-valor="${im.valor}">
   <a class="card__link" href="${urlImovel(im)}">
     <div class="card__foto">
       ${img(im.fotos[0], { alt: im.titulo, sizes: '(min-width: 1080px) 340px, (min-width: 680px) 50vw, 100vw', eager })}
@@ -507,6 +507,34 @@ function vitrine() {
   </section>`;
 }
 
+// Em destaque: os imóveis marcados como destaque no painel ganham uma seção própria e grande
+// logo no começo da página, com foto, valor e chamada. Some quando nenhum está marcado.
+function emDestaque() {
+  const lista = imoveis.filter((i) => i.destaque).slice(0, 3);
+  if (!lista.length) return '';
+  const item = (im, principal) => `<a class="emdest__item${principal ? ' emdest__item--principal' : ''}" href="${urlImovel(im)}" data-revelar>
+        ${img(im.fotos?.[0], { alt: im.titulo, cls: 'emdest__foto', sizes: principal && lista.length > 1 ? '(min-width: 900px) 720px, 100vw' : principal ? '(min-width: 1120px) 1120px, 100vw' : '(min-width: 900px) 400px, 100vw' })}
+        <span class="emdest__selo"><svg aria-hidden="true"><use href="#i-estrela"/></svg>Destaque</span>
+        <span class="emdest__corpo">
+          <span class="emdest__local">${esc(im.bairro)}, ${esc(im.cidade)}</span>
+          <span class="emdest__titulo">${esc(im.titulo)}</span>
+          <span class="emdest__linha"><strong class="emdest__valor">${brl(im.valor)}</strong>${principal ? `<span class="emdest__specs">${[plural(im.quartos, 'quarto', 'quartos'), plural(im.vagas, 'vaga', 'vagas'), (im.area ? area(im.area) : "")].filter((t) => t && !/^0 /.test(t)).map(esc).join(' · ')}</span>` : ''}</span>
+          ${principal ? '<span class="emdest__cta">Ver o imóvel<svg aria-hidden="true"><use href="#i-proximo"/></svg></span>' : ''}
+        </span>
+      </a>`;
+  return `<section class="emdest" aria-labelledby="emdest-titulo">
+    <div class="wrap">
+      <div class="emdest__cabeca" data-revelar>
+        <h2 id="emdest-titulo"><svg aria-hidden="true"><use href="#i-estrela"/></svg>Em destaque</h2>
+        <a href="#imoveis">Ver todos os imóveis</a>
+      </div>
+      <div class="emdest__grade emdest__grade--${lista.length}">
+      ${lista.map((im, i) => item(im, i === 0)).join('\n      ')}
+      </div>
+    </div>
+  </section>`;
+}
+
 function paginaHome({ css, js, og }) {
   const tipos = [...new Set(imoveis.map((i) => i.tipo))];
   const bairros = [...new Set(imoveis.map((i) => i.bairro))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -536,6 +564,7 @@ ${topo()}
   </section>`)}
   ${v(2, heroModerno())}
   ${v(3, heroEditorial())}
+  ${emDestaque()}
   ${vitrine()}
 
   <section class="busca" id="buscar" aria-labelledby="busca-titulo"${imoveis.length ? '' : ' hidden'}>
