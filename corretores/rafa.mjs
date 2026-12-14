@@ -59,33 +59,37 @@ export default {
   // Rastreamento (contrato, item 10): IDs das contas do cliente. Também dá para usar as
   // variáveis GTM_ID, GA4_ID e META_PIXEL_ID na Vercel. Vazio = nada é carregado.
   rastreamento: { gtm: '', ga4: '', metaPixel: '' },
-  // Páginas bônus: alto padrão e Minha Casa, Minha Vida, cada uma com sua marcação no painel.
+  // Páginas de seleção pela faixa de valor (pedido do Anderson em 14/12/2026): até R$ 700 mil
+  // numa página e acima de R$ 700 mil em alto padrão. Entram sozinhos pelo valor cadastrado.
   bonus: [{
+    slug: 'imoveis-ate-700-mil',
+    campo: 'ate700',
+    porValor: true,
+    valorMaximo: 700000,
+    rotuloPainel: 'Imóveis de até R$ 700 mil',
+    chamada: 'Ver imóveis até R$ 700 mil',
+    menu: 'Até R$ 700 mil',
+    titulo: 'Imóveis até R$ 700 mil em Palhoça e região',
+    h1: 'Imóveis até R$ 700 mil em Palhoça e região',
+    nomeLocal: 'até R$ 700 mil em Palhoça e região',
+    paragrafos: [
+      'Apartamentos, casas, salas e terrenos de até R$ 700 mil em Palhoça e nos bairros vizinhos, para o primeiro imóvel, para investir ou para trocar de endereço.',
+      'Muitos aceitam financiamento, e alguns se encaixam no Minha Casa, Minha Vida. Eu te ajudo a simular a parcela e a reunir a documentação para o banco.',
+    ],
+  }, {
     slug: 'imoveis-alto-padrao',
     campo: 'altoPadrao',
-    valorMinimo: 1500000,
-    rotuloPainel: 'Alto padrão (aparece na página de alto padrão)',
+    porValor: true,
+    valorMinimo: 700000,
+    rotuloPainel: 'Imóveis acima de R$ 700 mil',
     chamada: 'Ver imóveis de alto padrão',
     menu: 'Alto padrão',
     titulo: 'Imóveis de alto padrão em Palhoça e região',
     h1: 'Imóveis de alto padrão em Palhoça e região',
     nomeLocal: 'de alto padrão em Palhoça e região',
     paragrafos: [
-      'Casas em condomínio, apartamentos com vista e propriedades com terreno amplo em Palhoça e nos bairros vizinhos.',
+      'Casas em condomínio, apartamentos com vista, coberturas e terrenos amplos acima de R$ 700 mil em Palhoça e nos bairros vizinhos.',
       'Cuido de cada visita e da negociação com discrição. Se o imóvel que você procura ainda não está anunciado, me conte que eu busco para você.',
-    ],
-  }, {
-    slug: 'minha-casa-minha-vida',
-    campo: 'mcmv',
-    rotuloPainel: 'Minha Casa, Minha Vida (aparece na página do programa)',
-    chamada: 'Ver imóveis do Minha Casa, Minha Vida',
-    menu: 'Minha Casa, Minha Vida',
-    titulo: 'Minha Casa, Minha Vida em Palhoça e região',
-    h1: 'Minha Casa, Minha Vida em Palhoça e região',
-    nomeLocal: 'pelo Minha Casa, Minha Vida em Palhoça e região',
-    paragrafos: [
-      'O Minha Casa, Minha Vida é o programa do governo federal que ajuda famílias a comprar o primeiro imóvel com juros menores e, conforme a renda, com subsídio.',
-      'Eu te ajudo a ver em qual faixa você se encaixa, simular a parcela e reunir a documentação para o banco. As faixas de renda e as condições são definidas pelo governo e pela Caixa e podem mudar.',
     ],
   }],
 };

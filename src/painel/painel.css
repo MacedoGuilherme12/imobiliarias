@@ -150,6 +150,7 @@ textarea{resize:vertical}
 .chave>span:last-child{display:grid;gap:1px}
 .chave small{font-size:.86rem;color:var(--suave)}
 .chave__nota{color:var(--ok)!important;font-weight:600}
+.chave--auto{cursor:default}
 
 /* prévia do card */
 .previa{position:sticky;top:84px;display:grid;gap:10px}

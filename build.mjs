@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import sharp from 'sharp';
 import { BASE_URL, INDEXAR, CORRETOR } from './site.config.mjs';
-import { lerImoveis } from './lib/dados.mjs';
+import { lerImoveis, importarSemente } from './lib/dados.mjs';
 
 const RAIZ = path.dirname(new URL(import.meta.url).pathname);
 const DIST = path.join(RAIZ, 'dist');
@@ -20,6 +20,7 @@ const DEPOIMENTOS = REPUTACAO_OK ? CORRETOR.depoimentos || [] : [];
 const NOME = CORRETOR.nome;
 const PRIMEIRO = CORRETOR.primeiroNome;
 
+if (await importarSemente(CORRETOR.id)) console.log('Semente importada para o Blob (lista anterior guardada em backup).');
 const dados = await lerImoveis(CORRETOR.id);
 // Rascunho sem imóveis cadastrados: mostra os imóveis de exemplo para dar para ver o layout.
 if (!INDEXAR && !dados.imoveis.length && CORRETOR.id !== 'anderson') {
@@ -60,7 +61,10 @@ const naCidade = imoveis.filter((i) => i.cidade === CORRETOR.cidadeFoco.nome);
 // entram os imóveis marcados no painel e, se o corretor tiver valorMinimo, os acima dele.
 // Aceita uma página (objeto) ou várias (lista), cada uma separada, com o seu campo no painel.
 const BONUS = [].concat(CORRETOR.bonus || []);
-const noBonus = (b, i) => Boolean(i[b.campo]) || Boolean(b.valorMinimo && i.valor >= b.valorMinimo);
+// porValor: a página é montada só pela faixa de valor (acima de valorMinimo e até valorMaximo),
+// sem marcação no painel. Sem porValor, vale a marcação ou o valorMinimo.
+const naFaixa = (b, v) => v > 0 && (!b.valorMinimo || v > b.valorMinimo) && (!b.valorMaximo || v <= b.valorMaximo);
+const noBonus = (b, i) => (b.porValor ? naFaixa(b, i.valor || 0) : Boolean(i[b.campo]) || Boolean(b.valorMinimo && i.valor >= b.valorMinimo));
 const listaBonus = (b) => imoveis.filter((i) => noBonus(b, i));
 const urlBonus = (b) => `/${b.slug}/`;
 const URL_PRIVACIDADE = '/politica-de-privacidade/';
@@ -267,10 +271,11 @@ const flutuante = (msg) => `<a class="whats-flutuante" href="${wa(msg)}" target=
 
 function specs(im, completo = false) {
   const itens = [
-    ['i-cama', plural(im.quartos, 'quarto', 'quartos')],
-    ['i-carro', plural(im.vagas, 'vaga', 'vagas')],
-    ['i-area', area(im.area)],
-  ];
+    im.quartos ? ['i-cama', plural(im.quartos, 'quarto', 'quartos')] : null,
+    im.vagas ? ['i-carro', plural(im.vagas, 'vaga', 'vagas')] : null,
+    im.area ? ['i-area', area(im.area)] : null,
+  ].filter(Boolean); // terreno e sala não mostram "0 quartos"
+  if (!itens.length) return '';
   return `<ul class="specs${completo ? ' specs--grande' : ''}">${itens.map(([i, t]) => `<li><svg aria-hidden="true"><use href="#${i}"/></svg>${t}</li>`).join('')}</ul>`;
 }
 
@@ -475,7 +480,7 @@ function heroEditorial() {
 
 // ---------- páginas ----------
 
-// Vitrine: as páginas de seleção (alto padrão, Minha Casa, Minha Vida) logo abaixo da abertura,
+// Vitrine: as páginas de seleção (alto padrão, até R$ 700 mil) logo abaixo da abertura,
 // com a foto do primeiro imóvel da seleção, quantos são e o menor valor.
 function vitrine() {
   if (!BONUS.length) return '';
@@ -700,15 +705,15 @@ function paginaImovel(im, { css, js, og }) {
   const total = slides.length;
   const outros = imoveis.filter((o) => o.slug !== im.slug).sort((a, b) => Math.abs(a.valor - im.valor) - Math.abs(b.valor - im.valor)).slice(0, 2);
   const msgVisita = `Olá, ${PRIMEIRO}! Vi o imóvel "${im.titulo}" (${im.bairro}, ${brl(im.valor)}) no seu site e quero agendar uma visita.\n${abs(caminho)}`;
-  const descricao = `${im.tipo} em ${im.bairro}, ${im.cidade}. ${plural(im.quartos, 'quarto', 'quartos')}, ${area(im.area)}, ${brl(im.valor)}.`;
+  const descricao = `${im.tipo} em ${im.bairro}, ${im.cidade}. ${[im.quartos ? plural(im.quartos, 'quarto', 'quartos') : '', im.area ? area(im.area) : '', brl(im.valor)].filter(Boolean).join(', ')}.`;
   const ficha = [
     ['i-casa', 'Tipo', im.tipo],
     ['i-cama', 'Quartos', im.quartos],
     ['i-suite', 'Suítes', im.suites],
     ['i-banho', 'Banheiros', im.banheiros],
     ['i-carro', 'Vagas', im.vagas],
-    ['i-area', 'Área', area(im.area)],
-  ];
+    ['i-area', 'Área', im.area ? area(im.area) : 0],
+  ].filter(([, , v]) => v); // sem linhas zeradas (terreno, sala)
   return `${head({ titulo: `${im.titulo} em ${im.bairro}, ${im.cidade} | ${NOME}`, descricao, caminho, ogImagem: og, ogAlt: im.titulo, css, jsonld: jsonldImovel(im, caminho) })}
 <body class="pagina-imovel" data-whats="${CORRETOR.whatsapp}" data-nome="${esc(PRIMEIRO)}">
 ${ICONES}
@@ -815,7 +820,7 @@ ${scriptTag(js)}
 </html>`;
 }
 
-const preposicao = (r) => (r.tipo ? '' : /^(Pagani|Centro|Aririú|Rio Grande|Jardim)/.test(r.nome) ? 'no' : 'na');
+const preposicao = (r) => (r.tipo ? '' : /^(Pagani|Centro|Aririú|Rio Grande|Jardim|Madri|Passa Vinte|São Sebastião)/.test(r.nome) ? 'no' : 'na');
 const localRegiao = (r) => (r.tipo ? `(${r.nome.toLowerCase()})` : `${preposicao(r)} ${r.nome}${r.cidade ? `, ${r.cidade}` : ''}`);
 
 function pagina404({ css, js, og }) {
@@ -943,7 +948,7 @@ await gravar('/404.html', pagina404({ css, js, og: ogHome }));
 await mkdir(path.join(DIST, 'painel'), { recursive: true });
 for (const f of ['index.html', 'painel.css', 'painel.js']) {
   const conteudo = (await readFile(path.join(RAIZ, 'src/painel', f), 'utf8')).replaceAll('{{NOME}}', esc(NOME)).replaceAll('{{BAIRROS}}', JSON.stringify((CORRETOR.regioes || []).filter((r) => !r.tipo).map((r) => r.nome)))
-    .replaceAll('{{BONUS}}', JSON.stringify(BONUS.map((b) => ({ campo: b.campo, rotulo: b.rotuloPainel, menu: b.menu, url: urlBonus(b), valorMinimo: b.valorMinimo || 0 }))).replace(/</g, '\\u003c'));
+    .replaceAll('{{BONUS}}', JSON.stringify(BONUS.map((b) => ({ campo: b.campo, rotulo: b.rotuloPainel, menu: b.menu, url: urlBonus(b), valorMinimo: b.valorMinimo || 0, valorMaximo: b.valorMaximo || 0, porValor: Boolean(b.porValor) }))).replace(/</g, '\\u003c'));
   await writeFile(path.join(DIST, 'painel', f), conteudo);
 }
 // ícone da aba: cada corretor tem o seu, gerado da própria marca (src/favicon/<id>)

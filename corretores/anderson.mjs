@@ -64,6 +64,12 @@ export default {
       paragrafos: ['O Pagani é um dos bairros mais procurados de Palhoça: tem comércio, escolas e serviços perto, e acesso rápido à BR-101 para quem trabalha em São José ou Florianópolis.', 'Tenho opções na planta e prontas para morar, de dois e três quartos.'] },
     { nome: 'Pedra Branca', slug: 'pedra-branca', cidade: 'Palhoça', linha: 'Bairro planejado, dá para viver a pé',
       paragrafos: ['A Pedra Branca é um bairro planejado de Palhoça, com calçadas largas, praças e comércio de rua. Dá para resolver muita coisa a pé.', 'É uma boa escolha para famílias e para quem quer apartamento com vista para a serra.'] },
+    { nome: 'Jardim Eldorado', slug: 'jardim-eldorado', cidade: 'Palhoça', linha: 'Prédios novos perto da BR-101',
+      paragrafos: ['O Jardim Eldorado fica colado à BR-101 e ao Pagani, com prédios novos, comércio de bairro e acesso rápido a São José e Florianópolis.', 'Tenho apartamentos de dois e três quartos com suíte e sacada com churrasqueira.'] },
+    { nome: 'Centro', slug: 'centro', cidade: 'Palhoça', linha: 'Casas e salas perto de tudo',
+      paragrafos: ['O Centro de Palhoça reúne comércio, bancos, escolas e serviços públicos. É bom para morar perto de tudo e para quem procura sala comercial.', 'Tenho casa ampla e sala comercial na região.'] },
+    { nome: 'Madri', slug: 'madri', cidade: 'Palhoça', linha: 'Casas com quintal em bairro tranquilo',
+      paragrafos: ['O Madri é um bairro residencial de Palhoça, com ruas calmas e casas com quintal, perto do Centro e da BR-101.', 'Tenho casas prontas para morar, inclusive com piscina.'] },
     { nome: 'Quinta dos Guimarães', slug: 'quinta-dos-guimaraes', cidade: 'Santo Amaro da Imperatriz', linha: 'Casas em condomínio em Santo Amaro',
       paragrafos: ['Casas em condomínio fechado em Santo Amaro da Imperatriz, para quem quer espaço, segurança e a serra por perto, a poucos minutos de Palhoça.'] },
     { nome: 'Sítios', slug: 'sitios', tipo: 'Sítio', cidade: '', linha: 'Alto padrão entre a mata e o rio',
@@ -75,34 +81,37 @@ export default {
   // Rastreamento (contrato, item 10): IDs das contas do cliente. Também dá para usar as
   // variáveis GTM_ID, GA4_ID e META_PIXEL_ID na Vercel. Vazio = nada é carregado.
   rastreamento: { gtm: '', ga4: '', metaPixel: '' },
-  // Página bônus do contrato (item 4): alto padrão. Entram os imóveis marcados no
-  // painel como "Alto padrão" e, sem marcação, os de valorMinimo para cima.
+  // Páginas de seleção pela faixa de valor (pedido do Anderson em 14/12/2026): até R$ 700 mil
+  // numa página e acima de R$ 700 mil em alto padrão. Entram sozinhos pelo valor cadastrado.
   bonus: [{
+    slug: 'imoveis-ate-700-mil',
+    campo: 'ate700',
+    porValor: true,
+    valorMaximo: 700000,
+    rotuloPainel: 'Imóveis de até R$ 700 mil',
+    chamada: 'Ver imóveis até R$ 700 mil',
+    menu: 'Até R$ 700 mil',
+    titulo: 'Imóveis até R$ 700 mil em Palhoça e região',
+    h1: 'Imóveis até R$ 700 mil em Palhoça e região',
+    nomeLocal: 'até R$ 700 mil em Palhoça e região',
+    paragrafos: [
+      'Apartamentos, casas, salas e terrenos de até R$ 700 mil em Palhoça e nos bairros vizinhos, para o primeiro imóvel, para investir ou para trocar de endereço.',
+      'Muitos aceitam financiamento, e alguns se encaixam no Minha Casa, Minha Vida. Eu te ajudo a simular a parcela e a reunir a documentação para o banco.',
+    ],
+  }, {
     slug: 'imoveis-alto-padrao',
     campo: 'altoPadrao',
-    valorMinimo: 1500000,
-    rotuloPainel: 'Alto padrão (aparece na página de alto padrão)',
+    porValor: true,
+    valorMinimo: 700000,
+    rotuloPainel: 'Imóveis acima de R$ 700 mil',
     chamada: 'Ver imóveis de alto padrão',
     menu: 'Alto padrão',
     titulo: 'Imóveis de alto padrão em Palhoça e região',
     h1: 'Imóveis de alto padrão em Palhoça e região',
     nomeLocal: 'de alto padrão em Palhoça e região',
     paragrafos: [
-      'Casas em condomínio, apartamentos com vista e propriedades com terreno amplo em Palhoça e nos bairros vizinhos.',
+      'Casas em condomínio, apartamentos com vista, coberturas e terrenos amplos acima de R$ 700 mil em Palhoça e nos bairros vizinhos.',
       'Cuido de cada visita e da negociação com discrição. Se o imóvel que você procura ainda não está anunciado, me conte que eu busco para você.',
-    ],
-  }, {
-    slug: 'minha-casa-minha-vida',
-    campo: 'mcmv',
-    rotuloPainel: 'Minha Casa, Minha Vida (aparece na página do programa)',
-    chamada: 'Ver imóveis do Minha Casa, Minha Vida',
-    menu: 'Minha Casa, Minha Vida',
-    titulo: 'Minha Casa, Minha Vida em Palhoça e região',
-    h1: 'Minha Casa, Minha Vida em Palhoça e região',
-    nomeLocal: 'pelo Minha Casa, Minha Vida em Palhoça e região',
-    paragrafos: [
-      'O Minha Casa, Minha Vida é o programa do governo federal que ajuda famílias a comprar o primeiro imóvel com juros menores e, conforme a renda, com subsídio.',
-      'Eu te ajudo a ver em qual faixa você se encaixa, simular a parcela e reunir a documentação para o banco. As faixas de renda e as condições são definidas pelo governo e pela Caixa e podem mudar.',
     ],
   }],
 };
