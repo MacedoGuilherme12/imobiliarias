@@ -271,10 +271,11 @@ const flutuante = (msg) => `<a class="whats-flutuante" href="${wa(msg)}" target=
 
 function specs(im, completo = false) {
   const itens = [
-    ['i-cama', plural(im.quartos, 'quarto', 'quartos')],
-    ['i-carro', plural(im.vagas, 'vaga', 'vagas')],
-    ['i-area', area(im.area)],
-  ];
+    im.quartos ? ['i-cama', plural(im.quartos, 'quarto', 'quartos')] : null,
+    im.vagas ? ['i-carro', plural(im.vagas, 'vaga', 'vagas')] : null,
+    im.area ? ['i-area', area(im.area)] : null,
+  ].filter(Boolean); // terreno e sala não mostram "0 quartos"
+  if (!itens.length) return '';
   return `<ul class="specs${completo ? ' specs--grande' : ''}">${itens.map(([i, t]) => `<li><svg aria-hidden="true"><use href="#${i}"/></svg>${t}</li>`).join('')}</ul>`;
 }
 
@@ -704,15 +705,15 @@ function paginaImovel(im, { css, js, og }) {
   const total = slides.length;
   const outros = imoveis.filter((o) => o.slug !== im.slug).sort((a, b) => Math.abs(a.valor - im.valor) - Math.abs(b.valor - im.valor)).slice(0, 2);
   const msgVisita = `Olá, ${PRIMEIRO}! Vi o imóvel "${im.titulo}" (${im.bairro}, ${brl(im.valor)}) no seu site e quero agendar uma visita.\n${abs(caminho)}`;
-  const descricao = `${im.tipo} em ${im.bairro}, ${im.cidade}. ${plural(im.quartos, 'quarto', 'quartos')}, ${area(im.area)}, ${brl(im.valor)}.`;
+  const descricao = `${im.tipo} em ${im.bairro}, ${im.cidade}. ${[im.quartos ? plural(im.quartos, 'quarto', 'quartos') : '', im.area ? area(im.area) : '', brl(im.valor)].filter(Boolean).join(', ')}.`;
   const ficha = [
     ['i-casa', 'Tipo', im.tipo],
     ['i-cama', 'Quartos', im.quartos],
     ['i-suite', 'Suítes', im.suites],
     ['i-banho', 'Banheiros', im.banheiros],
     ['i-carro', 'Vagas', im.vagas],
-    ['i-area', 'Área', area(im.area)],
-  ];
+    ['i-area', 'Área', im.area ? area(im.area) : 0],
+  ].filter(([, , v]) => v); // sem linhas zeradas (terreno, sala)
   return `${head({ titulo: `${im.titulo} em ${im.bairro}, ${im.cidade} | ${NOME}`, descricao, caminho, ogImagem: og, ogAlt: im.titulo, css, jsonld: jsonldImovel(im, caminho) })}
 <body class="pagina-imovel" data-whats="${CORRETOR.whatsapp}" data-nome="${esc(PRIMEIRO)}">
 ${ICONES}
