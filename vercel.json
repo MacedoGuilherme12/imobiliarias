@@ -5,6 +5,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "trailingSlash": true,
+  "redirects": [
+    { "source": "/minha-casa-minha-vida", "destination": "/imoveis-ate-700-mil/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

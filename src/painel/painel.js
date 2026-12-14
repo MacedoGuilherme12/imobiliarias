@@ -10,9 +10,10 @@
   const normal = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
-  // Páginas de seleção do corretor (alto padrão, Minha Casa, Minha Vida): campo extra no formulário.
+  // Páginas de seleção do corretor: por marcação no formulário ou, com porValor, só pela faixa de valor.
   const BONUS = [].concat(window.BONUS || []);
-  const noBonus = (b, im) => Boolean(im[b.campo]) || Boolean(b.valorMinimo && (im.valor || 0) >= b.valorMinimo);
+  const naFaixa = (b, v) => v > 0 && (!b.valorMinimo || v > b.valorMinimo) && (!b.valorMaximo || v <= b.valorMaximo);
+  const noBonus = (b, im) => (b.porValor ? naFaixa(b, im.valor || 0) : Boolean(im[b.campo]) || Boolean(b.valorMinimo && (im.valor || 0) >= b.valorMinimo));
   const STATUS = { ativo: 'No site', pausado: 'Pausado', vendido: 'Vendido' };
   const st = (im) => im.status || 'ativo';
 
@@ -279,7 +280,7 @@
     const v = numero(form.valor.value);
     BONUS.forEach((b) => {
       const dica = form.querySelector(`[data-bonus-dica="${b.campo}"]`);
-      if (dica) dica.hidden = !(b.valorMinimo && v >= b.valorMinimo);
+      if (dica) dica.hidden = b.porValor ? !naFaixa(b, v) : !(b.valorMinimo && v >= b.valorMinimo);
     });
     const n = form.descricao.value.length;
     $('[data-conta-desc]').textContent = n ? `(${n} de 3000)` : '';
@@ -444,7 +445,9 @@
   });
 
   // ---------- início ----------
-  $('[data-bonus-campos]').innerHTML = BONUS.map((b) => `<label class="chave"><input type="checkbox" name="bonus-${esc(b.campo)}"><span class="chave__trilho" aria-hidden="true"></span><span><strong>${esc(b.menu || b.rotulo)}</strong><small>${esc(b.rotulo)}</small><small class="chave__nota" data-bonus-dica="${esc(b.campo)}" hidden>Pelo valor, este imóvel já entra nesta página.</small></span></label>`).join('');
+  $('[data-bonus-campos]').innerHTML = BONUS.map((b) => b.porValor
+    ? `<div class="chave chave--auto"><span><strong>${esc(b.menu || b.rotulo)}</strong><small>${esc(b.rotulo)}</small><small class="chave__nota" data-bonus-dica="${esc(b.campo)}" hidden>Pelo valor, este imóvel entra nesta página.</small></span></div>`
+    : `<label class="chave"><input type="checkbox" name="bonus-${esc(b.campo)}"><span class="chave__trilho" aria-hidden="true"></span><span><strong>${esc(b.menu || b.rotulo)}</strong><small>${esc(b.rotulo)}</small><small class="chave__nota" data-bonus-dica="${esc(b.campo)}" hidden>Pelo valor, este imóvel já entra nesta página.</small></span></label>`).join('');
   $('#bairros').innerHTML = (window.BAIRROS || []).map((b) => `<option>${esc(b)}</option>`).join('');
   fetch('/api/login').then((r) => r.json()).then((d) => (d.logado ? carregar() : mostrar('login'))).catch((err) => {
     mostrar('login');
