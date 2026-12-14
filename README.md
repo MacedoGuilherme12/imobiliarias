@@ -26,6 +26,8 @@ Um repositório, um site por corretor. Site estático gerado por `build.mjs` (No
 | `GTM_ID` | contêiner do Google Tag Manager do cliente, ex. `GTM-ABC1234` (opcional) |
 | `GA4_ID` | ID de medição do GA4 do cliente, ex. `G-ABC123DEF4` (opcional) |
 | `META_PIXEL_ID` | ID do Meta Pixel do cliente, só números (opcional) |
+| `USAR_SEMENTE` | `1` numa prévia para mostrar `data/<corretor>.json` sem ler nem gravar no Blob (opcional) |
+| `IMPORTAR_SEMENTE` | `1` em produção para trocar a lista do Blob por `data/<corretor>.json` uma única vez por versão da semente, com cópia da lista anterior em `backup/`. Tirar depois da importação (opcional) |
 
 ## Comandos
 - `npm install` e `npm run build` (`CORRETOR=rafa npm run build` para o outro site): gera `dist/`.
