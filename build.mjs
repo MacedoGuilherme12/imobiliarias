@@ -27,9 +27,10 @@ if (!INDEXAR && !dados.imoveis.length && CORRETOR.id !== 'anderson') {
   dados.imoveis = JSON.parse(await readFile(path.join(path.dirname(new URL(import.meta.url).pathname), 'data', 'anderson.json'), 'utf8'));
   dados.origem = 'exemplo';
 }
-// Só entram no site os imóveis ativos; os em destaque aparecem primeiro.
+// Só entram no site os imóveis ativos; o destaque principal vem primeiro, depois os outros destaques.
+const peso = (i) => (i.principal ? 2 : 0) + (i.destaque ? 1 : 0);
 const imoveis = dados.imoveis.filter((i) => (i.status || 'ativo') === 'ativo')
-  .sort((a, b) => Number(Boolean(b.destaque)) - Number(Boolean(a.destaque)));
+  .sort((a, b) => peso(b) - peso(a));
 const regioesComImoveis = (CORRETOR.regioes || []).map((r) => ({ ...r, imoveis: imoveis.filter((i) => noLocal(i, r)) })).filter((r) => r.imoveis.length);
 function noLocal(i, r) { return (!r.tipo || i.tipo === r.tipo) && (r.tipo ? true : i.bairro === r.nome); }
 const ENDERECO = [CORRETOR.endereco, CORRETOR.bairroCidade].filter((x, i, a) => x && a.indexOf(x) === i).join(', ');
@@ -429,7 +430,11 @@ function jsonldImovel(im, caminho) {
 // ---------- aberturas dos layouts 2 e 3 ----------
 
 const nBairros = new Set(imoveis.map((i) => i.bairro)).size;
+// Cartão grande do topo: o destaque principal escolhido no painel (ou o 1º destaque).
+// A foto é a do próprio imóvel, para foto e preço nunca falarem de imóveis diferentes.
 const destaque = imoveis[0];
+const fotoTopo = () => (destaque?.fotos?.[0] && metaFotos[destaque.fotos[0]] ? destaque.fotos[0] : HERO);
+const altTopo = () => (fotoTopo() === HERO ? CORRETOR.home.heroAlt : destaque.titulo);
 
 function heroModerno() {
   return `<section class="hero2" aria-labelledby="hero2-titulo">
@@ -449,7 +454,7 @@ function heroModerno() {
         </ul>` : ''}
       </div>
       <div class="hero2__visual">
-        ${img(HERO, { alt: CORRETOR.home.heroAlt, eager: true, cls: 'hero2__foto', sizes: '(min-width: 900px) 560px, 100vw' })}
+        ${img(fotoTopo(), { alt: altTopo(), eager: true, cls: 'hero2__foto', sizes: '(min-width: 900px) 560px, 100vw' })}
         <div class="hero2__corretor">
           ${metaFotos[FOTO_SOBRE] ? img(FOTO_SOBRE, { alt: '', cls: 'hero2__avatar', sizes: '64px' }) : `<span class="hero2__inicial" aria-hidden="true">${esc(CORRETOR.monograma || PRIMEIRO[0])}</span>`}
           <div><strong>${esc(NOME)}</strong><span>${CORRETOR.creci}</span></div>
