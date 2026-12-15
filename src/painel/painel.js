@@ -121,7 +121,7 @@
   function itemHtml({ im, i }, k) {
     const s = st(im);
     const selos = [
-      im.destaque ? '<span class="selo selo--destaque">Destaque</span>' : '',
+      im.principal ? '<span class="selo selo--destaque">Topo do site</span>' : im.destaque ? '<span class="selo selo--destaque">Destaque</span>' : '',
       ...BONUS.filter((b) => noBonus(b, im)).map((b) => `<span class="selo">${esc(b.menu || b.rotulo)}</span>`),
       estado.aba === 'todos' && s !== 'ativo' ? `<span class="selo selo--apagado">${STATUS[s]}</span>` : '',
       im.fotos?.length ? '' : '<span class="selo selo--alerta">Sem foto</span>',
@@ -174,7 +174,7 @@
     const i = Number(acao.dataset.i);
     if (acao.dataset.acao === 'destaque') {
       const ligar = !estado.imoveis[i].destaque;
-      alterarRapido(i, (im) => ({ ...im, destaque: ligar }), ligar ? 'Imóvel destacado.' : 'Destaque removido.');
+      alterarRapido(i, (im) => ({ ...im, destaque: ligar, ...(ligar ? {} : { principal: false }) }), ligar ? 'Imóvel destacado.' : 'Destaque removido.');
     }
     if (acao.dataset.acao === 'duplicar') duplicar(estado.imoveis[i]);
   });
@@ -226,6 +226,7 @@
     form.valor.value = im.valor ? moeda.format(im.valor) : '';
     form.querySelector(`[name=status][value="${im.status || 'ativo'}"]`).checked = true;
     form.destaque.checked = Boolean(im.destaque);
+    form.principal.checked = Boolean(im.principal);
     BONUS.forEach((b) => { const c = form.querySelector(`[name="bonus-${b.campo}"]`); if (c) c.checked = Boolean(im[b.campo]); });
     estado.fotos = [...(im.fotos || [])];
     desenharFotos();
@@ -246,7 +247,7 @@
 
   function duplicar(im) {
     const { slug, ...resto } = im;
-    abrirEditor(-1, { ...resto, titulo: `${im.titulo} (cópia)`.slice(0, 90), status: 'pausado', destaque: false });
+    abrirEditor(-1, { ...resto, titulo: `${im.titulo} (cópia)`.slice(0, 90), status: 'pausado', destaque: false, principal: false });
     avisar('Cópia aberta como pausada. Ajuste o que mudar e salve.');
   }
   $('[data-duplicar]').addEventListener('click', () => {
@@ -420,10 +421,12 @@
     CAMPOS.forEach((c) => (im[c] = NUMEROS.includes(c) ? Number(form[c].value) || 0 : form[c].value.trim()));
     im.valor = numero(form.valor.value);
     im.status = form.querySelector('[name=status]:checked').value;
-    im.destaque = form.destaque.checked;
+    im.principal = form.principal.checked;
+    im.destaque = form.destaque.checked || im.principal;
     BONUS.forEach((b) => { const c = form.querySelector(`[name="bonus-${b.campo}"]`); if (c) im[b.campo] = c.checked; });
     im.fotos = [...estado.fotos];
-    const nova = [...estado.imoveis];
+    // só um destaque principal: marcar este tira a marca dos outros
+    const nova = im.principal ? estado.imoveis.map((x) => (x.principal ? { ...x, principal: false } : x)) : [...estado.imoveis];
     if (estado.editando >= 0) nova[estado.editando] = im; else nova.unshift(im);
     const btn = $('[data-salvar]'); btn.disabled = true; btn.textContent = 'Salvando…';
     try {
