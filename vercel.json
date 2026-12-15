@@ -6,8 +6,8 @@
   "outputDirectory": "dist",
   "trailingSlash": true,
   "redirects": [
-    { "source": "/minha-casa-minha-vida", "destination": "/imoveis-ate-700-mil/", "permanent": true },
-    { "source": "/minha-casa-minha-vida/", "destination": "/imoveis-ate-700-mil/", "permanent": true }
+    { "source": "/imoveis-ate-700-mil", "destination": "/minha-casa-minha-vida/", "permanent": true },
+    { "source": "/imoveis-ate-700-mil/", "destination": "/minha-casa-minha-vida/", "permanent": true }
   ],
   "headers": [
     {

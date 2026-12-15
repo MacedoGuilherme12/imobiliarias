@@ -14,7 +14,7 @@ export default {
   creci: 'CRECI 71729-F',
   whatsapp: '5548991162397', // WhatsApp do contrato
   whatsappExibicao: '(48) 99116-2397',
-  instagram: '',
+  instagram: 'https://www.instagram.com/rafael.barros.corretor/',
   endereco: 'Palhoça (SC)',
   bairroCidade: 'Palhoça (SC)',
   rua: '',
@@ -59,22 +59,25 @@ export default {
   // Rastreamento (contrato, item 10): IDs das contas do cliente. Também dá para usar as
   // variáveis GTM_ID, GA4_ID e META_PIXEL_ID na Vercel. Vazio = nada é carregado.
   rastreamento: { gtm: '', ga4: '', metaPixel: '' },
-  // Páginas de seleção pela faixa de valor (pedido do Anderson em 14/12/2026): até R$ 700 mil
-  // numa página e acima de R$ 700 mil em alto padrão. Entram sozinhos pelo valor cadastrado.
+  // Páginas de seleção pela faixa de valor: Minha Casa, Minha Vida (até R$ 600 mil, pedido de 15/12/2026)
+  // e alto padrão (acima de R$ 700 mil). Entram sozinhos pelo valor cadastrado.
   bonus: [{
-    slug: 'imoveis-ate-700-mil',
-    campo: 'ate700',
+    slug: 'minha-casa-minha-vida',
+    campo: 'mcmv',
     porValor: true,
-    valorMaximo: 700000,
-    rotuloPainel: 'Imóveis de até R$ 700 mil',
-    chamada: 'Ver imóveis até R$ 700 mil',
-    menu: 'Até R$ 700 mil',
-    titulo: 'Imóveis até R$ 700 mil em Palhoça e região',
-    h1: 'Imóveis até R$ 700 mil em Palhoça e região',
-    nomeLocal: 'até R$ 700 mil em Palhoça e região',
+    // Teto do Minha Casa, Minha Vida (faixa 4: R$ 600 mil, aprovado pelo Conselho do FGTS em 24/03/2026).
+    // Terrenos e salas comerciais não entram no programa.
+    valorMaximo: 600000,
+    excluirTipos: ['Terreno', 'Sala comercial'],
+    rotuloPainel: 'Minha Casa, Minha Vida (até R$ 600 mil)',
+    chamada: 'Ver imóveis do Minha Casa, Minha Vida',
+    menu: 'Minha Casa, Minha Vida',
+    titulo: 'Minha Casa, Minha Vida em Palhoça e região',
+    h1: 'Minha Casa, Minha Vida em Palhoça e região',
+    nomeLocal: 'para o Minha Casa, Minha Vida em Palhoça e região',
     paragrafos: [
-      'Apartamentos, casas, salas e terrenos de até R$ 700 mil em Palhoça e nos bairros vizinhos, para o primeiro imóvel, para investir ou para trocar de endereço.',
-      'Muitos aceitam financiamento, e alguns se encaixam no Minha Casa, Minha Vida. Eu te ajudo a simular a parcela e a reunir a documentação para o banco.',
+      'O Minha Casa, Minha Vida é o programa do governo federal que ajuda famílias a comprar a casa própria com juros menores e, conforme a renda, com subsídio. Aqui estão os imóveis no valor que o programa aceita.',
+      'Eu te ajudo a ver em qual faixa você se encaixa, simular a parcela e reunir a documentação para o banco. As faixas de renda e as condições são definidas pelo governo e pela Caixa e podem mudar.',
     ],
   }, {
     slug: 'imoveis-alto-padrao',
