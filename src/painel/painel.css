@@ -154,7 +154,7 @@ textarea{resize:vertical}
 
 /* prévia do card */
 .previa{position:sticky;top:84px;display:grid;gap:10px}
-@media(max-width:979px){.previa{position:static;order:-1}.previa__card{display:grid;grid-template-columns:120px minmax(0,1fr)}.previa__foto{aspect-ratio:auto;min-height:100%}}
+@media(max-width:979px){.previa{position:static;order:-1}.previa__card{display:grid;grid-template-columns:120px minmax(0,1fr)}.previa__card .previa__foto{aspect-ratio:auto;min-height:100%}}
 .previa__rotulo{margin:0;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--cobre-texto)}
 .previa__card{background:#fff;border:1px solid var(--linha);border-radius:16px;overflow:hidden;box-shadow:var(--sombra)}
 .previa__foto{position:relative;aspect-ratio:4/3;background:var(--areia)}
