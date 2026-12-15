@@ -64,7 +64,7 @@ const BONUS = [].concat(CORRETOR.bonus || []);
 // porValor: a página é montada só pela faixa de valor (acima de valorMinimo e até valorMaximo),
 // sem marcação no painel. Sem porValor, vale a marcação ou o valorMinimo.
 const naFaixa = (b, v) => v > 0 && (!b.valorMinimo || v > b.valorMinimo) && (!b.valorMaximo || v <= b.valorMaximo);
-const noBonus = (b, i) => (b.porValor ? naFaixa(b, i.valor || 0) : Boolean(i[b.campo]) || Boolean(b.valorMinimo && i.valor >= b.valorMinimo));
+const noBonus = (b, i) => !(b.excluirTipos || []).includes(i.tipo) && (b.porValor ? naFaixa(b, i.valor || 0) : Boolean(i[b.campo]) || Boolean(b.valorMinimo && i.valor >= b.valorMinimo));
 const listaBonus = (b) => imoveis.filter((i) => noBonus(b, i));
 const urlBonus = (b) => `/${b.slug}/`;
 const URL_PRIVACIDADE = '/politica-de-privacidade/';
@@ -480,7 +480,7 @@ function heroEditorial() {
 
 // ---------- páginas ----------
 
-// Vitrine: as páginas de seleção (alto padrão, até R$ 700 mil) logo abaixo da abertura,
+// Vitrine: as páginas de seleção (alto padrão, Minha Casa, Minha Vida) logo abaixo da abertura,
 // com a foto do primeiro imóvel da seleção, quantos são e o menor valor.
 function vitrine() {
   if (!BONUS.length) return '';
@@ -948,7 +948,7 @@ await gravar('/404.html', pagina404({ css, js, og: ogHome }));
 await mkdir(path.join(DIST, 'painel'), { recursive: true });
 for (const f of ['index.html', 'painel.css', 'painel.js']) {
   const conteudo = (await readFile(path.join(RAIZ, 'src/painel', f), 'utf8')).replaceAll('{{NOME}}', esc(NOME)).replaceAll('{{BAIRROS}}', JSON.stringify((CORRETOR.regioes || []).filter((r) => !r.tipo).map((r) => r.nome)))
-    .replaceAll('{{BONUS}}', JSON.stringify(BONUS.map((b) => ({ campo: b.campo, rotulo: b.rotuloPainel, menu: b.menu, url: urlBonus(b), valorMinimo: b.valorMinimo || 0, valorMaximo: b.valorMaximo || 0, porValor: Boolean(b.porValor) }))).replace(/</g, '\\u003c'));
+    .replaceAll('{{BONUS}}', JSON.stringify(BONUS.map((b) => ({ campo: b.campo, rotulo: b.rotuloPainel, menu: b.menu, url: urlBonus(b), valorMinimo: b.valorMinimo || 0, valorMaximo: b.valorMaximo || 0, porValor: Boolean(b.porValor), excluirTipos: b.excluirTipos || [] }))).replace(/</g, '\\u003c'));
   await writeFile(path.join(DIST, 'painel', f), conteudo);
 }
 // ícone da aba: cada corretor tem o seu, gerado da própria marca (src/favicon/<id>)

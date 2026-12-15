@@ -13,7 +13,7 @@
   // Páginas de seleção do corretor: por marcação no formulário ou, com porValor, só pela faixa de valor.
   const BONUS = [].concat(window.BONUS || []);
   const naFaixa = (b, v) => v > 0 && (!b.valorMinimo || v > b.valorMinimo) && (!b.valorMaximo || v <= b.valorMaximo);
-  const noBonus = (b, im) => (b.porValor ? naFaixa(b, im.valor || 0) : Boolean(im[b.campo]) || Boolean(b.valorMinimo && (im.valor || 0) >= b.valorMinimo));
+  const noBonus = (b, im) => !(b.excluirTipos || []).includes(im.tipo) && (b.porValor ? naFaixa(b, im.valor || 0) : Boolean(im[b.campo]) || Boolean(b.valorMinimo && (im.valor || 0) >= b.valorMinimo));
   const STATUS = { ativo: 'No site', pausado: 'Pausado', vendido: 'Vendido' };
   const st = (im) => im.status || 'ativo';
 
