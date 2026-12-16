@@ -5,12 +5,11 @@ export default {
   nome: 'Rafael Barros',
   primeiroNome: 'Rafael',
   monograma: 'RB',
-  // Logo: selo R (verde e dourado) que ele criou, redesenhado em vetor
-  logo: { marca: 'rafael-marca', completa: 'rafael-completa' },
+  // Logo: monograma RB com casinha (petróleo, azul-marinho e dourado), vetorizado da arte que ele mandou em 15/12
+  logo: { marca: 'rafael-rb-marca', completa: 'rafael-rb-completa' },
   slogan: '',
-  // Grafite e bronze, para não confundir com o Anderson
-  // Verde e dourado do selo
-  cores: { serra: '#14532d', 'serra-escura': '#0c3a1d', cobre: '#c9a043', 'cobre-claro': '#e6c878', 'cobre-texto': '#7a5a1e', areia: '#f5f1e6', 'areia-2': '#ebe4d2', papel: '#fcfaf3', linha: '#ddd5c0', suave: '#566052' },
+  // Cores da logo RB: petróleo, azul-marinho e dourado
+  cores: { serra: '#0f4b51', 'serra-escura': '#113142', grafite: '#13222b', cobre: '#c6a462', 'cobre-claro': '#e2c88f', 'cobre-texto': '#7a5f2c', areia: '#f3f6f6', 'areia-2': '#e4ecec', papel: '#fbfcfc', linha: '#d3dfe0', suave: '#4d5f66' },
   creci: 'CRECI 71729-F',
   whatsapp: '5548991162397', // WhatsApp do contrato
   whatsappExibicao: '(48) 99116-2397',

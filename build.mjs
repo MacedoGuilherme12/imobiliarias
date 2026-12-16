@@ -57,6 +57,8 @@ const MONOGRAMAS = {
 const LOGO = CORRETOR.logo;
 const logoImg = (tipo, cls, alt = '') => ['clara', 'escura'].map((v) => `<img class="${cls} ${cls}--${v}" src="/marca/${LOGO[tipo]}-${v}.png" alt="${v === 'clara' ? esc(alt) : ''}"${v === 'clara' ? '' : ' aria-hidden="true"'} decoding="async">`).join('');
 const simbolo = () => LOGO ? logoImg('marca', 'marca__logo') : (MONOGRAMAS[CORRETOR.monograma] ? `<svg class="marca__simbolo" viewBox="0 0 152 104" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square">${MONOGRAMAS[CORRETOR.monograma]}</g></svg>` : '');
+// No painel só entram as cores escuras da marca (barra e botões); o resto segue o padrão do painel.
+const coresPainel = ['serra', 'serra-escura'].filter((k) => CORRETOR.cores?.[k]).length ? `<style>:root{${['serra', 'serra-escura'].filter((k) => CORRETOR.cores?.[k]).map((k) => `--${k}:${CORRETOR.cores[k]}`).join(';')}}</style>` : '';
 const coresCss = Object.entries(CORRETOR.cores || {}).map(([k, v]) => `--${k}:${v}`).join(';');
 const naCidade = imoveis.filter((i) => i.cidade === CORRETOR.cidadeFoco.nome);
 
@@ -954,7 +956,7 @@ await gravar('/404.html', pagina404({ css, js, og: ogHome }));
 // painel de anúncios (estático; a API fica em /api)
 await mkdir(path.join(DIST, 'painel'), { recursive: true });
 for (const f of ['index.html', 'painel.css', 'painel.js']) {
-  const conteudo = (await readFile(path.join(RAIZ, 'src/painel', f), 'utf8')).replaceAll('{{NOME}}', esc(NOME)).replaceAll('{{BAIRROS}}', JSON.stringify((CORRETOR.regioes || []).filter((r) => !r.tipo).map((r) => r.nome)))
+  const conteudo = (await readFile(path.join(RAIZ, 'src/painel', f), 'utf8')).replaceAll('{{NOME}}', esc(NOME)).replaceAll('{{COR}}', CORRETOR.cores?.serra || '#1f3b34').replaceAll('{{CORES}}', coresPainel).replaceAll('{{LOGO}}', LOGO ? `<img class="barra__logo" src="/marca/${LOGO.marca}-clara.png" alt="" decoding="async">` : '').replaceAll('{{BAIRROS}}', JSON.stringify((CORRETOR.regioes || []).filter((r) => !r.tipo).map((r) => r.nome)))
     .replaceAll('{{BONUS}}', JSON.stringify(BONUS.map((b) => ({ campo: b.campo, rotulo: b.rotuloPainel, menu: b.menu, url: urlBonus(b), valorMinimo: b.valorMinimo || 0, valorMaximo: b.valorMaximo || 0, porValor: Boolean(b.porValor), excluirTipos: b.excluirTipos || [] }))).replace(/</g, '\\u003c'));
   await writeFile(path.join(DIST, 'painel', f), conteudo);
 }

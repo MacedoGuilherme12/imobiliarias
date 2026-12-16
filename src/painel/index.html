@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1f3b34">
+<meta name="theme-color" content="{{COR}}">
 <title>Painel de anúncios | {{NOME}}</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icone-192.png" type="image/png">
@@ -13,11 +13,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..640&family=Instrument+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/painel/painel.css">
+{{CORES}}
 </head>
 <body>
 <header class="barra">
   <div class="barra__in">
-    <div class="barra__marca"><p class="barra__nome">{{NOME}}</p><p class="barra__sub">Painel de anúncios</p></div>
+    <div class="barra__marca">{{LOGO}}<div><p class="barra__nome">{{NOME}}</p><p class="barra__sub">Painel de anúncios</p></div></div>
     <div class="barra__acoes" data-logado hidden>
       <a class="barra__lnk" href="/" target="_blank" rel="noopener">Ver site <span aria-hidden="true">↗</span></a>
       <button class="barra__lnk" type="button" data-sair>Sair</button>

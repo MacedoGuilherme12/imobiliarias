@@ -197,7 +197,7 @@ textarea{resize:vertical}
 
 /* celular */
 .barra__in{padding-top:calc(12px + env(safe-area-inset-top))}
-.barra__marca{min-width:0}
+.barra__marca{min-width:0;display:flex;align-items:center;gap:10px}.barra__logo{height:38px;width:auto;flex:none}
 .barra__nome,.barra__sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .barra__acoes{flex:none}
 .aviso{bottom:calc(20px + env(safe-area-inset-bottom))}
