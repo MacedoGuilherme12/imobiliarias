@@ -20,8 +20,10 @@ const DEPOIMENTOS = REPUTACAO_OK ? CORRETOR.depoimentos || [] : [];
 const NOME = CORRETOR.nome;
 const PRIMEIRO = CORRETOR.primeiroNome;
 
-if (await importarSemente(CORRETOR.id)) console.log('Semente importada para o Blob (lista anterior guardada em backup).');
-const dados = await lerImoveis(CORRETOR.id);
+const importada = await importarSemente(CORRETOR.id);
+if (importada) console.log('Semente importada para o Blob (lista anterior guardada em backup).');
+// Logo depois de gravar, o Blob ainda pode devolver a lista antiga: usa a lista recém-importada.
+const dados = importada ? { imoveis: importada, etag: null, origem: 'blob' } : await lerImoveis(CORRETOR.id);
 // Rascunho sem imóveis cadastrados: mostra os imóveis de exemplo para dar para ver o layout.
 if (!INDEXAR && !dados.imoveis.length && CORRETOR.id !== 'anderson') {
   dados.imoveis = JSON.parse(await readFile(path.join(path.dirname(new URL(import.meta.url).pathname), 'data', 'anderson.json'), 'utf8'));
