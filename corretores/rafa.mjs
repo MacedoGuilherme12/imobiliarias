@@ -37,8 +37,8 @@ export default {
     heroAlt: 'Sala de apartamento com vista',
   },
   sobre: {
-    foto: 'rafael-perfil.jpg',
-    avatar: 'rafael-avatar.jpg',
+    foto: 'rafael-perfil-2026-12.jpg',
+    avatar: 'rafael-avatar-2026-12.jpg',
     alt: 'Rafael Barros, corretor de imóveis em Palhoça',
     titulo: 'Prazer, eu sou o Rafael',
     // Rascunho: revisar com ele
