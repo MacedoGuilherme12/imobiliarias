@@ -38,6 +38,7 @@ export default {
   },
   sobre: {
     foto: 'rafael-perfil.jpg',
+    avatar: 'rafael-avatar.jpg',
     alt: 'Rafael Barros, corretor de imóveis em Palhoça',
     titulo: 'Prazer, eu sou o Rafael',
     // Rascunho: revisar com ele

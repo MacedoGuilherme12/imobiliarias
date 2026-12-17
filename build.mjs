@@ -14,6 +14,8 @@ const FOTOS = path.join(RAIZ, 'fotos');
 const LARGURAS = [480, 960, 1600];
 const HERO = CORRETOR.home.heroFoto;
 const FOTO_SOBRE = CORRETOR.sobre.foto;
+// Recorte do rosto para o cartão pequeno do topo (opcional; sem ele usa a foto do Sobre).
+const FOTO_AVATAR = CORRETOR.sobre.avatar || FOTO_SOBRE;
 // Nota e depoimentos do rascunho são ilustrativos: no site final só aparecem com reputacaoConfirmada: true.
 const REPUTACAO_OK = !INDEXAR || CORRETOR.reputacaoConfirmada === true;
 const DEPOIMENTOS = REPUTACAO_OK ? CORRETOR.depoimentos || [] : [];
@@ -458,7 +460,7 @@ function heroModerno() {
       <div class="hero2__visual">
         ${img(fotoTopo(), { alt: altTopo(), eager: true, cls: 'hero2__foto', sizes: '(min-width: 900px) 560px, 100vw' })}
         <div class="hero2__corretor">
-          ${metaFotos[FOTO_SOBRE] ? img(FOTO_SOBRE, { alt: '', cls: 'hero2__avatar', sizes: '64px' }) : `<span class="hero2__inicial" aria-hidden="true">${esc(CORRETOR.monograma || PRIMEIRO[0])}</span>`}
+          ${metaFotos[FOTO_AVATAR] ? img(FOTO_AVATAR, { alt: '', cls: 'hero2__avatar', sizes: '64px' }) : `<span class="hero2__inicial" aria-hidden="true">${esc(CORRETOR.monograma || PRIMEIRO[0])}</span>`}
           <div><strong>${esc(NOME)}</strong><span>${CORRETOR.creci}</span></div>
         </div>
         ${destaque ? `<a class="hero2__destaque" href="${urlImovel(destaque)}"><span>Destaque em ${esc(destaque.bairro)}</span><strong>${brl(destaque.valor)}</strong></a>` : ''}
@@ -913,7 +915,7 @@ const inicio = Date.now();
 await rm(DIST, { recursive: true, force: true });
 for (const d of ['img', 'og', 'assets']) await mkdir(path.join(DIST, d), { recursive: true });
 
-const usadas = new Set([HERO, FOTO_SOBRE, ...imoveis.flatMap((i) => i.fotos)].filter(Boolean));
+const usadas = new Set([HERO, FOTO_SOBRE, FOTO_AVATAR, ...imoveis.flatMap((i) => i.fotos)].filter(Boolean));
 await Promise.all([...usadas].map(processarFoto));
 const faltando = [...usadas].filter((f) => !metaFotos[f]);
 if (faltando.length) console.warn('Fotos não encontradas (espaço reservado no lugar):', faltando.join(', '));
