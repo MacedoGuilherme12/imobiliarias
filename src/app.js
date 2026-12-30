@@ -57,7 +57,10 @@
 
   // Conversão: todo clique que abre o WhatsApp vira o evento whatsapp_click (GTM),
   // generate_lead (GA4) e Contact (Meta Pixel), se o visitante tiver aceitado.
+  // O contador sem cookies da Vercel conta todos, como a página /clique/<origem>, porque o
+  // plano gratuito não aceita eventos próprios. No imóvel, leva junto o endereço da página.
   function registrarWhatsApp(origem) {
+    if (window.va) window.va('pageview', { path: `/clique/${origem}${origem === 'imovel' ? location.pathname : ''}` });
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event: 'whatsapp_click', origem, pagina: location.pathname });
     if (carregados.ga4 && gtagOk()) window.gtag('event', 'generate_lead', { method: 'WhatsApp', origem });

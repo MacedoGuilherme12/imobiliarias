@@ -189,12 +189,15 @@ const serra = (cls) => `<svg class="serra ${cls}" viewBox="0 0 1440 120" preserv
 const selo = () => `<a class="selo-nota" href="/#sobre" aria-label="Nota ${CORRETOR.nota} no Google, ${CORRETOR.avaliacoes} avaliações. Ver depoimentos">
   <span class="selo-nota__numero">${CORRETOR.nota}</span>${estrelas()}<span class="selo-nota__texto">${CORRETOR.avaliacoes} avaliações no Google</span></a>`;
 
+// O contador da Vercel (Web Analytics) não usa cookies, por isso carrega sem depender do aviso.
 function head({ titulo, descricao, caminho, ogImagem, ogAlt, css, jsonld = null }) {
   return `<!doctype html>
 <html lang="pt-BR" data-layout="${LAYOUT}">
 <head>
 <meta charset="utf-8">
 <script>document.documentElement.classList.add('js')</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+<script defer src="/_vercel/insights/script.js"></script>
 ${MOSTRAR_COOKIES ? `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});window.RASTREIO=${JSON.stringify(RASTREIO)};</script>\n` : ''}${INDEXAR ? '' : `<script>try{var l=new URLSearchParams(location.search).get('layout')||localStorage.getItem('layout');if(/^[123]$/.test(l)){document.documentElement.dataset.layout=l;localStorage.setItem('layout',l)}}catch(e){}</script>`}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titulo)}</title>
@@ -862,6 +865,7 @@ function paginaPrivacidade({ css, js, og }) {
     ['Quem cuida dos seus dados', [`${NOME}, corretor de imóveis, ${CORRETOR.creci}, ${ENDERECO}. Para qualquer assunto sobre os seus dados, fale comigo pelo WhatsApp ${CORRETOR.whatsappExibicao}.`]],
     ['Quais dados eu recebo', [
       'O formulário de contato e o simulador não guardam nada neste site. Quando você envia, a mensagem abre no seu WhatsApp, e eu recebo o que você escreveu: nome, telefone, o que procura e, se for o caso, a simulação.',
+      'O site conta quantas visitas recebe e quantos cliques levam ao WhatsApp, sem cookies e sem saber quem você é, pelo serviço de estatística da Vercel, que hospeda o site.',
       ferramentas.length ? 'Se você aceitar os cookies, as ferramentas abaixo registram dados de navegação, sem o seu nome.' : 'Este site não usa cookies de estatística nem de marketing.',
     ]],
     ...(ferramentas.length ? [['Cookies e ferramentas', [
